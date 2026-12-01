@@ -38,3 +38,12 @@
 .destination-note{font-size:11px;margin:3px 0 12px}
 .card-actions .delete{color:#526679}
 .card-actions .delete:hover{color:#a13b32;border-color:#e0b6b1;background:#fff6f5}
+
+/* Autorização pontual para publicação da biblioteca pública. */
+#github-dialog{border:1px solid var(--line);border-radius:15px;padding:22px;width:min(460px,calc(100% - 28px));color:#172b3d;background:white;box-shadow:0 12px 45px #112e4040}
+#github-dialog::backdrop{background:#112e4070}
+#github-dialog p{margin-top:10px}
+#github-dialog a{color:#245873;font-weight:650}
+#github-dialog .note{padding:0}
+#github-dialog .actions{margin-top:18px}
+[hidden]{display:none!important}
