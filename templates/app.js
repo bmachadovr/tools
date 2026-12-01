@@ -4,6 +4,7 @@ const key='tools.templates.v1';
 let native=[],saved=[],favorites=[],editing=null,types={},values={},timer,busy=false,libraryReady=false;
 const repoApi='https://api.github.com/repos/bmachadovr/tools/contents/templates/templates.json';
 const newCategory='__new_category__';
+const allowBaseCreation=false;
 const fixedTriggers=['Curiosidade','FOMO','Escassez','Urgência','Prova social','Antecipação','Aspiração','Economia','Segurança','Reciprocidade','Empatia','Autoridade','Benefício','Desejo','Oportunidade','Prevenção','Conquista','Recompensa','Transparência','Proximidade','Solução'];
 const validTemplate=t=>t&&typeof t.id==='string'&&typeof t.title==='string'&&typeof t.message==='string'&&typeof t.category==='string';
 const templateList=x=>Array.isArray(x)?x.filter(validTemplate):[];
@@ -11,8 +12,11 @@ const stringList=x=>Array.isArray(x)?x.filter(v=>typeof v==='string'):[];
 const baseLibrary=()=>native;
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();
 const destination=()=>document.querySelector('input[name=destination]:checked').value;
-function setDestination(value,locked=false){document.querySelectorAll('input[name=destination]').forEach(r=>{r.checked=r.value===value;r.disabled=locked});updateDestinationNote()}
-function updateDestinationNote(){$('destination-note').textContent=destination()==='base'?'O modelo será publicado para todos os usuários. Requer autorização do GitHub.':'O modelo ficará em Meus templates, neste navegador.';$('save-template').textContent=destination()==='base'?'Publicar template base':'Salvar template';updateCategoryVisibility()}
+function setDestination(value,locked=false){
+  if(value==='base'&&!allowBaseCreation&&editing?.kind!=='base')value='personal';
+  document.querySelectorAll('input[name=destination]').forEach(r=>{r.checked=r.value===value;r.disabled=locked||(r.value==='base'&&!allowBaseCreation)});updateDestinationNote();
+}
+function updateDestinationNote(){$('destination-note').textContent=destination()==='base'?'O modelo será publicado para todos os usuários. Requer autorização do GitHub.':'O modelo ficará em Meus templates, neste navegador.'+(!allowBaseCreation&&!editing?' Criação de templates base temporariamente indisponível.':'');$('save-template').textContent=destination()==='base'?'Publicar template base':'Salvar template';updateCategoryVisibility()}
 const defaultTypes={cliente:'text',produto:'text',valor:'money',parcela:'money',prazo:'number',taxa:'percent',data:'date'};
 const typeLabels={text:'Texto',money:'Moeda',number:'Número',percent:'Percentual',date:'Data'};
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -71,7 +75,7 @@ async function publishBase(id,replacement,expected){
     if(!response.ok)throw Error(response.status===409?'A biblioteca mudou durante o salvamento. Tente novamente.':'GitHub recusou a publicação (HTTP '+response.status+'). Confira as permissões de escrita.');
     native=next;libraryReady=true;render();status('Alteração publicada no GitHub. O Pages será atualizado automaticamente.');return true;
   }catch(e){status(e.message||'Falha na publicação. Nenhuma gravação foi confirmada.');return false}
-  finally{token=null;busy=false;$('save-template').disabled=false;$('clear-fields').disabled=false;$('form').inert=false}
+  finally{token=null;busy=false;$('clear-fields').disabled=false;$('form').inert=false;updateSaveState()}
 }
 async function removeTemplate(t,isBase){
   if(busy)return;
@@ -97,14 +101,14 @@ const matches=(t,q)=>norm([t.title,t.strategy,t.category,t.message].join(' ')).i
 function render(){
   const base=baseLibrary(),container=$('groups'),open=new Set([...container.querySelectorAll('details[open]')].map(d=>d.dataset.category)),q=norm($('search').value.trim());
   container.replaceChildren();
-  const cats=[...new Set(base.map(t=>t.category))];let hits=0;
+  const cats=[...new Set(base.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'pt-BR'));let hits=0;
   for(const category of cats){
     const group=base.filter(t=>t.category===category&&matches(t,q));if(!group.length)continue;
     hits+=group.length;const d=node('details');d.dataset.category=category;d.open=!!q||open.has(category);
     const sum=node('summary','',category);sum.append(node('small','',group.length));
     const inside=node('div','stack inside');group.forEach(t=>inside.append(card(t)));d.append(sum,inside);container.append(d);
   }
-  if(!hits)container.append(node('p','empty',q?'Nenhum template encontrado.':'Nenhum template base. Crie um no editor.'));
+  if(!hits)container.append(node('p','empty',q?'Nenhum template encontrado.':'Nenhum template base disponível.'));
   $('count').textContent=base.length+' modelos';
   const pq=norm($('personal-search').value.trim()),fav=[...base,...saved].filter(t=>favorites.includes(t.id)),filteredFav=fav.filter(t=>matches(t,pq)),filteredSaved=saved.filter(t=>matches(t,pq));
   for(const [id,list] of [['favorites',filteredFav],['custom',filteredSaved]]){
@@ -122,7 +126,10 @@ function options(select,items,placeholder,selected,allowNew=false){
   if(allowNew){const o=node('option','','+ Nova categoria');o.value=newCategory;select.append(o)}
   select.value=selected&&[...select.options].some(o=>o.value===selected)?selected:'';
 }
-function updateCategoryVisibility(){const creating=$('category').value===newCategory;$('new-category-wrap').hidden=!creating;$('new-category').required=creating}
+function selectedCategory(){return $('category').value===newCategory?$('new-category').value.trim():$('category').value.trim()}
+function canSaveTemplate(){return !busy&&!!$('title').value.trim()&&!!selectedCategory()&&!!$('message').value.trim()&&($('title').value.length<=100)&&selectedCategory().length<=60&&(destination()!=='base'||allowBaseCreation||editing?.kind==='base')}
+function updateSaveState(){$('save-template').disabled=!canSaveTemplate()}
+function updateCategoryVisibility(){const creating=$('category').value===newCategory;$('new-category-wrap').hidden=!creating;$('new-category').required=creating;updateSaveState()}
 function refreshOptions(category=$('category').value,strategy=$('strategy').value){
   const cats=[...new Set(native.map(t=>t.category))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(category&&category!==newCategory&&!cats.includes(category))cats.push(category);
@@ -132,6 +139,8 @@ function refreshOptions(category=$('category').value,strategy=$('strategy').valu
   updateCategoryVisibility();
 }
 $('category').addEventListener('change',updateCategoryVisibility);
+$('form').addEventListener('input',updateSaveState);
+$('form').addEventListener('change',updateSaveState);
 $('search').addEventListener('input',render);
 $('personal-search').addEventListener('input',render);
 document.querySelectorAll('input[name=destination]').forEach(r=>r.addEventListener('change',updateDestinationNote));
@@ -155,13 +164,13 @@ $('field-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefa
 $('message').addEventListener('input',refreshFields);
 function parseBr(s){s=s.trim().replace(/\s|R\$|%/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^-?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN}
 function format(f){const v=(values[f]||'').trim(),t=types[f]||defaultTypes[f]||'text';if(!v)return null;if(t==='money'||t==='percent'||t==='number'){const n=parseBr(v);if(!Number.isFinite(n))return null;if(t==='money')return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});return n.toLocaleString('pt-BR',{maximumFractionDigits:6})+(t==='percent'?'%':'')}if(t==='date'){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;return v.split('-').reverse().join('/')}return v}
-function refreshPreview(){const m=$('message').value,fs=fieldsOf(m);$('preview').textContent=m.replace(/\{\{([^{}\n]+)\}\}/g,(_,k)=>format(k.trim())??'['+k.trim()+']')||'Sua mensagem aparecerá aqui.';$('copy-preview').disabled=!m.trim()||fs.some(f=>format(f)===null)}
+function refreshPreview(){const m=$('message').value,fs=fieldsOf(m);$('preview').textContent=m.replace(/\{\{([^{}\n]+)\}\}/g,(_,k)=>format(k.trim())??'['+k.trim()+']')||'Sua mensagem aparecerá aqui.';$('copy-preview').disabled=!m.trim()||fs.some(f=>format(f)===null);updateSaveState()}
 function refreshFields(){const fs=fieldsOf($('message').value),wrap=$('fields');$('field-count').textContent=fs.length;wrap.replaceChildren();if(!fs.length)wrap.append(node('p','empty','Nenhum campo variável.'));for(const f of fs){const row=node('div','field-row'),lab=node('label','',f),sel=node('select'),inp=node('input');const id='field-'+fs.indexOf(f);inp.id=id;lab.htmlFor=id;types[f]=types[f]||defaultTypes[f]||'text';sel.setAttribute('aria-label','Tipo de '+f);for(const [k,v] of Object.entries(typeLabels)){const o=node('option','',v);o.value=k;sel.append(o)}sel.value=types[f];inp.type=types[f]==='date'?'date':'text';inp.inputMode=['money','number','percent'].includes(types[f])?'decimal':'text';inp.placeholder=types[f]==='money'?'Ex.: 1.500,00':types[f]==='percent'?'Ex.: 1,85':'Preencher '+f;inp.value=values[f]||'';sel.addEventListener('change',()=>{types[f]=sel.value;delete values[f];refreshFields()});inp.addEventListener('input',()=>{values[f]=inp.value;refreshPreview()});inp.addEventListener('blur',()=>{if(['money','number','percent'].includes(types[f])&&format(f)!==null){inp.value=format(f);values[f]=inp.value;refreshPreview()}});row.append(lab,sel,inp);wrap.append(row)}refreshPreview()}
 $('copy-preview').addEventListener('click',()=>{if(!$('copy-preview').disabled)copy($('preview').textContent)});
 $('form').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;
+  e.preventDefault();if(!canSaveTemplate())return;
   const title=$('title').value.trim(),message=$('message').value;
-  let category=$('category').value===newCategory?$('new-category').value.trim():$('category').value;
+  let category=selectedCategory();
   category=native.find(t=>norm(t.category)===norm(category))?.category||category;
   if(!title||!message.trim()||!category){status('Preencha título, categoria e mensagem.');return}
   const kind=editing?.kind||destination(),id=editing?.id||(kind==='base'?'base-':'custom-')+uid();
