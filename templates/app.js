@@ -57,7 +57,7 @@ function mutateLibrary(latest,id,replacement,expected){
 }
 async function publishBase(id,replacement,expected){
   if(busy)return false;
-  busy=true;$('save-template').disabled=true;
+  busy=true;$('save-template').disabled=true;$('clear-fields').disabled=true;$('form').inert=true;
   let token;
   try{
     token=await requestToken();if(!token)return false;
@@ -71,7 +71,7 @@ async function publishBase(id,replacement,expected){
     if(!response.ok)throw Error(response.status===409?'A biblioteca mudou durante o salvamento. Tente novamente.':'GitHub recusou a publicação (HTTP '+response.status+'). Confira as permissões de escrita.');
     native=next;libraryReady=true;render();status('Alteração publicada no GitHub. O Pages será atualizado automaticamente.');return true;
   }catch(e){status(e.message||'Falha na publicação. Nenhuma gravação foi confirmada.');return false}
-  finally{token=null;busy=false;$('save-template').disabled=false}
+  finally{token=null;busy=false;$('save-template').disabled=false;$('clear-fields').disabled=false;$('form').inert=false}
 }
 async function removeTemplate(t,isBase){
   if(busy)return;
@@ -140,6 +140,7 @@ function reset(go=true){
   $('editor-title').textContent='Criar template';refreshFields();if(go){tab('editor');$('title').focus()}
 }
 function load(t,edit=false,isBase=false){
+  if(busy)return;
   editing=edit?{id:t.id,kind:isBase?'base':'personal',original:t}:null;
   types=Object.assign(Object.create(null),t.fields||{});values=Object.create(null);$('field-name').value='';
   $('title').value=t.title;$('new-category').value='';refreshOptions(t.category,t.strategy||'');$('message').value=t.message;
@@ -178,7 +179,7 @@ $('form').addEventListener('submit',async e=>{
   else{$('personal-search').value='';render();$('custom').closest('details').open=true;tab('personal')}
 });
 async function init(){
-  try{const r=await fetch('templates.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const list=await r.json();if(!Array.isArray(list)||!list.every(validTemplate))throw Error('Biblioteca inválida');native=list;libraryReady=true;render();if(recovered)status('Alterações locais anteriores preservadas em Meus templates. A base agora é pública.')}
+  try{const r=await fetch('templates.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const list=await r.json();if(!Array.isArray(list)||!list.every(validTemplate))throw Error('Biblioteca inválida');if(!libraryReady){native=list;libraryReady=true;render()}if(recovered)status('Alterações locais anteriores preservadas em Meus templates. A base agora é pública.')}
   catch{render();status('Não foi possível carregar a biblioteca pública.')}
 }
 reset(false);render();init();
