@@ -5,7 +5,7 @@ Ferramenta estática, independente, para criar e copiar mensagens comerciais. Ac
 - Biblioteca nativa: 11 mensagens em `templates.json`, agrupadas em painéis recolhíveis; a estratégia aparece apenas na interface.
 - Meus templates: favoritos e modelos próprios; dados guardados no LocalStorage deste navegador.
 - Criar: adaptação de mensagens, campos dinâmicos `{{cliente}}`, tipos texto, moeda, número, percentual e data; prévia e cópia. Os valores preenchidos não são persistidos. Campos existentes devem ser preenchidos para copiar.
-- Layout responsivo: três colunas com rolagem independente acima de 1050px; abas em telas menores.
+- Layout responsivo: três colunas acima de 1050px, com rolagem geral da página; abas em telas menores.
 
 ## Manutenção
 
