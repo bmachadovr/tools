@@ -47,3 +47,7 @@
 #github-dialog .note{padding:0}
 #github-dialog .actions{margin-top:18px}
 [hidden]{display:none!important}
+
+/* Estados desabilitados: criação pública e validação do formulário. */
+.destination label:has(input:disabled:not(:checked)){opacity:.55;cursor:not-allowed;background:#f5f7f8}
+#editor .actions #save-template:disabled{background:#e2e8ed;border-color:#d0dce6;color:#657786;opacity:1;cursor:not-allowed}
