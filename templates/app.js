@@ -5,6 +5,7 @@ let native=[],saved=[],favorites=[],editing=null,types={},values={},timer,busy=f
 const repoApi='https://api.github.com/repos/bmachadovr/tools/contents/templates/templates.json';
 const newCategory='__new_category__';
 const allowBaseCreation=false;
+const allowBaseMaintenance=false;
 const fixedTriggers=['Curiosidade','FOMO','Escassez','Urgência','Prova social','Antecipação','Aspiração','Economia','Segurança','Reciprocidade','Empatia','Autoridade','Benefício','Desejo','Oportunidade','Prevenção','Conquista','Recompensa','Transparência','Proximidade','Solução'];
 const validTemplate=t=>t&&typeof t.id==='string'&&typeof t.title==='string'&&typeof t.message==='string'&&typeof t.category==='string';
 const templateList=x=>Array.isArray(x)?x.filter(validTemplate):[];
@@ -60,7 +61,7 @@ function mutateLibrary(latest,id,replacement,expected){
   return replacement?(current?latest.map(t=>t.id===id?replacement:t):[...latest,replacement]):latest.filter(t=>t.id!==id);
 }
 async function publishBase(id,replacement,expected){
-  if(busy)return false;
+  if(busy||(expected?!allowBaseMaintenance:!allowBaseCreation))return false;
   busy=true;$('save-template').disabled=true;$('clear-fields').disabled=true;$('form').inert=true;
   let token;
   try{
@@ -78,7 +79,7 @@ async function publishBase(id,replacement,expected){
   finally{token=null;busy=false;$('clear-fields').disabled=false;$('form').inert=false;updateSaveState()}
 }
 async function removeTemplate(t,isBase){
-  if(busy)return;
+  if(busy||(isBase&&!allowBaseMaintenance))return;
   if(!confirm(isBase?'Excluir este template da biblioteca pública para todos os usuários?':'Excluir este template personalizado deste navegador?'))return;
   if(isBase){if(!await publishBase(t.id,null,t))return}
   else saved=saved.filter(x=>x.id!==t.id);
@@ -93,7 +94,9 @@ function card(t,personal=false){
   star.setAttribute('aria-label',favorites.includes(t.id)?'Remover dos favoritos':'Adicionar aos favoritos');
   star.setAttribute('aria-pressed',String(favorites.includes(t.id)));h.append(info,star);
   const a=node('div','card-actions'),isBase=!saved.some(x=>x.id===t.id);
-  a.append(btn('Adaptar',()=>load(t,false)),btn('Editar',()=>load(t,true,isBase)),btn('Excluir',()=>removeTemplate(t,isBase),'delete'));
+  const editButton=btn('Editar',()=>load(t,true,isBase)),deleteButton=btn('Excluir',()=>removeTemplate(t,isBase),'delete');
+  if(isBase&&!allowBaseMaintenance){editButton.disabled=true;deleteButton.disabled=true;editButton.title=deleteButton.title='Manutenção dos templates base temporariamente indisponível.'}
+  a.append(btn('Adaptar',()=>load(t,false)),editButton,deleteButton);
   a.append(btn(fieldsOf(t.message).length?'Preencher':'Copiar',()=>fieldsOf(t.message).length?load(t,false):copy(t.message),'primary'));
   c.append(h,node('div','message',t.message),a);return c;
 }
@@ -127,7 +130,7 @@ function options(select,items,placeholder,selected,allowNew=false){
   select.value=selected&&[...select.options].some(o=>o.value===selected)?selected:'';
 }
 function selectedCategory(){return $('category').value===newCategory?$('new-category').value.trim():$('category').value.trim()}
-function canSaveTemplate(){return !busy&&!!$('title').value.trim()&&!!selectedCategory()&&!!$('message').value.trim()&&($('title').value.length<=100)&&selectedCategory().length<=60&&(destination()!=='base'||allowBaseCreation||editing?.kind==='base')}
+function canSaveTemplate(){return !busy&&!!$('title').value.trim()&&!!selectedCategory()&&!!$('message').value.trim()&&($('title').value.length<=100)&&selectedCategory().length<=60&&(destination()!=='base'||(editing?.kind==='base'?allowBaseMaintenance:allowBaseCreation))}
 function updateSaveState(){$('save-template').disabled=!canSaveTemplate()}
 function updateCategoryVisibility(){const creating=$('category').value===newCategory;$('new-category-wrap').hidden=!creating;$('new-category').required=creating;updateSaveState()}
 function refreshOptions(category=$('category').value,strategy=$('strategy').value){
@@ -149,7 +152,7 @@ function reset(go=true){
   $('editor-title').textContent='Criar template';refreshFields();if(go){tab('editor');$('title').focus()}
 }
 function load(t,edit=false,isBase=false){
-  if(busy)return;
+  if(busy||(edit&&isBase&&!allowBaseMaintenance))return;
   editing=edit?{id:t.id,kind:isBase?'base':'personal',original:t}:null;
   types=Object.assign(Object.create(null),t.fields||{});values=Object.create(null);$('field-name').value='';
   $('title').value=t.title;$('new-category').value='';refreshOptions(t.category,t.strategy||'');$('message').value=t.message;
