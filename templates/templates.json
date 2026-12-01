@@ -1,0 +1,90 @@
+[
+  {
+    "id": "portabilidade",
+    "category": "Crédito",
+    "title": "Portabilidade",
+    "strategy": "Economia · Benefício",
+    "message": "Já imaginou reduzir o valor das parcelas dos seus empréstimos sem aumentar o prazo ou o saldo devedor? Podemos avaliar essa possibilidade?",
+    "fields": {}
+  },
+  {
+    "id": "credito-fim-ano",
+    "category": "Crédito",
+    "title": "Empréstimo de fim de ano",
+    "strategy": "Antecipação · Desejo",
+    "message": "Já pensou em passar esse final de ano sem parcelas de empréstimo para pagar e ainda ter um dinheiro extra na conta? Vamos verificar essa possibilidade?",
+    "fields": {}
+  },
+  {
+    "id": "vida-oportunidade",
+    "category": "Seguros",
+    "title": "Seguro de vida",
+    "strategy": "FOMO · Oportunidade",
+    "message": "Temos uma condição especial de Seguro de Vida que pode ajudar você a proteger sua família e ainda aproveitar benefícios adicionais.\n\nQuer descobrir quanto ficaria para você?",
+    "fields": {}
+  },
+  {
+    "id": "vida-curiosidade",
+    "category": "Seguros",
+    "title": "Seguro de vida",
+    "strategy": "Curiosidade",
+    "message": "E se você pudesse proteger sua renda e sua família por um valor menor do que imagina?\n\nGostaria de conhecer essa possibilidade?",
+    "fields": {}
+  },
+  {
+    "id": "residencial",
+    "category": "Seguros",
+    "title": "Seguro residencial",
+    "strategy": "Segurança · Prevenção",
+    "message": "As mudanças climáticas e os eventos extremos têm aumentado nossa preocupação com a segurança da família.\n\nMas e o seu patrimônio? Sua casa está protegida contra os imprevistos que podem acontecer quando menos esperamos?\n\nPodemos conversar sobre isso?",
+    "fields": {}
+  },
+  {
+    "id": "consorcio",
+    "category": "Consórcio",
+    "title": "Formação de patrimônio",
+    "strategy": "Aspiração · Conquista",
+    "message": "Já pensou em transformar uma parcela mensal em patrimônio e conquistar seu imóvel ou veículo de forma planejada, sem juros de financiamento?\n\nPosso te explicar como funciona o consórcio, suas taxas e condições?",
+    "fields": {}
+  },
+  {
+    "id": "capitalizacao",
+    "category": "Capitalização",
+    "title": "Reserva e premiação",
+    "strategy": "Desejo · Recompensa",
+    "message": "Já pensou em reservar um dinheiro e ainda ter a chance de ganhar prêmios em dinheiro? Posso te explicar como funciona?",
+    "fields": {}
+  },
+  {
+    "id": "restabelecimento",
+    "category": "Atendimento",
+    "title": "Restabelecimento de contato",
+    "strategy": "Transparência",
+    "message": "Meu celular ficou indisponível nos últimos dias devido a uma migração de sistema, mas tudo já foi normalizado.\n\nVolto a ficar à sua disposição!",
+    "fields": {}
+  },
+  {
+    "id": "restabelecimento-oferta",
+    "category": "Atendimento",
+    "title": "Restabelecimento com oferta",
+    "strategy": "Curiosidade",
+    "message": "Meu celular ficou indisponível nos últimos dias devido a uma migração de sistema, mas tudo já foi normalizado.\n\nInclusive, tenho uma informação que pode ser interessante para você. Posso te explicar agora?",
+    "fields": {}
+  },
+  {
+    "id": "relacional",
+    "category": "Relacionamento",
+    "title": "Contato relacional",
+    "strategy": "Proximidade",
+    "message": "Estou entrando em contato para me colocar à disposição. Precisa de alguma ajuda ou orientação em relação à sua conta?",
+    "fields": {}
+  },
+  {
+    "id": "regularizacao",
+    "category": "Cobrança",
+    "title": "Regularização de pendências",
+    "strategy": "Empatia · Solução",
+    "message": "Gostaria de ajudar você a regularizar suas pendências da forma mais confortável possível.\n\nPodemos avaliar condições de renegociação que facilitem o pagamento e adequem as parcelas ao seu momento atual.\n\nVamos conversar para encontrar uma solução?",
+    "fields": {}
+  }
+]

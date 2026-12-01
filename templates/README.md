@@ -1,0 +1,12 @@
+# Gerador de Templates
+
+Ferramenta estática, independente, para criar e copiar mensagens comerciais. Acesso pelo menu Tools. Sem login, servidor, IA ou envio automático.
+
+- Biblioteca nativa: 11 mensagens em `templates.json`, agrupadas em painéis recolhíveis; a estratégia aparece apenas na interface.
+- Meus templates: favoritos e modelos próprios; dados guardados no LocalStorage deste navegador.
+- Criar: adaptação de mensagens, campos dinâmicos `{{cliente}}`, tipos texto, moeda, número, percentual e data; prévia e cópia. Os valores preenchidos não são persistidos. Campos existentes devem ser preenchidos para copiar.
+- Layout responsivo: três colunas com rolagem independente acima de 1050px; abas em telas menores.
+
+## Manutenção
+
+Edite o JSON para incluir modelos nativos com id único, category, title, strategy, message e fields. Não altere IDs existentes para preservar favoritos. Sirva a pasta por HTTP para o fetch do JSON funcionar; não abra diretamente via file://. Não há sincronização entre navegadores. Confirme condições de campanhas, prazo, taxa, benefícios, disponibilidade e normas da instituição antes de enviar; estratégias não constituem prova de ofertas reais. Não inclua dados de clientes na mensagem-base salva.
