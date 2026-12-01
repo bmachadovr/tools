@@ -334,3 +334,11 @@ body .example-button, body[data-theme="color"] button.example-button {
   .example-row span { flex: 1 1 100%; font-size: .77rem; }
   .result-explanation { padding: 14px 13px; }
 }
+
+/* Retorno à página Tools: mesmo texto, cor e gesto visual da calculadora de consórcio. */
+.tools-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools-header-nav .back{display:inline-block;letter-spacing:0;text-decoration:none;color:#d7eaf0;background:#174d5b;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:750;line-height:1.4}
+.tools-header-nav .back:hover{background:#246675}
+.tools-header-nav .back:focus-visible{outline:2px solid #58a8b2;outline-offset:2px}
+.tools-header-nav .theme-switcher{margin:0}
+@media(max-width:520px){.tools-header-nav{gap:8px;margin-bottom:14px}.tools-header-nav .back{font-size:10px}}
