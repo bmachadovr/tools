@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f7fa">
+  <meta name="theme-color" content="#122b37">
   <meta name="description" content="Compare alternativas de aquisição e explore cenários de formação patrimonial com custos e premissas transparentes.">
   <title>Calculadora de Consórcio | Central de Estratégias</title>
   <link rel="stylesheet" href="styles.css?v=20261119-04">
@@ -12,13 +12,35 @@
   <script src="app.js?v=20261119-04" defer></script>
   <script src="patrimonio-comparativo.js?v=20261119-04" defer></script>
   <script src="patrimonio.js?v=20261119-04" defer></script>
+<link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=1">
 </head>
-<body>
+<body class="suite suite-consorcio">
+<nav class="suite-nav" aria-label="Navegação principal">
+  <div class="suite-nav__inner">
+    <a class="suite-brand" href="../" aria-label="Tools, início">
+      <span class="suite-brand__mark" aria-hidden="true"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M2 2h5v5H2zm9 0h5v5h-5zm-9 9h5v5H2zm9 0h5v5h-5z"/></svg></span>
+      Tools
+    </a>
+    <div class="suite-nav__links">
+      <a href="../calculadora-credito/">Crédito</a>
+      <a href="../calculadora-consorcio/" aria-current="page">Consórcio</a>
+      <a href="../templates/">Templates</a>
+    </div>
+  </div>
+</nav>
 <div class="shell">
-  <header class="hero">
-    <div class="hero-top"><a class="back" href="../">← Todas as ferramentas</a><span class="eyebrow">SIMULAÇÃO E PLANEJAMENTO</span></div>
-    <div class="hero-main"><div><h1>Calculadora de <span>Consórcio</span></h1><p>Compare alternativas, avalie estratégias de formação patrimonial e prepare propostas. Sem cadastro, direto no navegador.</p></div><div class="hero-mark" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div></div>
-  </header>
+  <header class="suite-hero hero">
+  <div class="suite-hero__layout">
+    <div class="suite-hero__row">
+      <span class="suite-hero__icon" aria-hidden="true">◇</span>
+      <div class="suite-hero__copy">
+        <p class="suite-hero__eyebrow">Finanças</p>
+        <h1>Calculadora de Consórcio</h1>
+        <p class="suite-hero__lead">Compare alternativas, avalie estratégias de formação patrimonial e prepare propostas. Sem cadastro, direto no navegador.</p>
+      </div>
+    </div>
+  </div>
+</header>
   <nav class="tabs" role="tablist" aria-label="Funcionalidades da calculadora">
     <button class="tab active" id="tab-comparar" role="tab" aria-selected="true" aria-controls="painel-comparar" data-tab="comparar"><span class="tab-num">01</span> Comparar alternativas</button>
     <button class="tab" id="tab-patrimonio" role="tab" aria-selected="false" aria-controls="painel-patrimonio" tabindex="-1" data-tab="patrimonio"><span class="tab-num">02</span> Alavancagem patrimonial</button>
