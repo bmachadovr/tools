@@ -252,40 +252,100 @@ body.suite {
 :root:has(.suite-templates) { font-size: 100%; }
 
 .suite .suite-hero::after { top: auto; }
+/* Todas as ferramentas usam o mesmo menu de abas, sem arrastar a tela. */
+.suite .suite-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  margin: 0 0 16px;
+  padding: 5px;
+  border: 1px solid var(--suite-rule);
+  border-radius: 14px;
+  background: var(--suite-paper);
+  box-shadow: var(--suite-shadow);
+  scroll-margin-top: 12px;
+}
+.suite .suite-tabs--six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.suite .suite-tabs > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--suite-muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 730;
+  line-height: 1.22;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.suite .suite-tabs > button:hover { color: var(--suite-accent); background: var(--suite-soft); }
+.suite .suite-tabs > [aria-selected="true"] {
+  color: var(--suite-accent);
+  border-color: var(--suite-rule);
+  background: var(--suite-tint);
+}
+.suite .suite-tabs > [aria-selected="true"]:hover { background: var(--suite-tint); }
+.suite .suite-tabs > button:focus-visible {
+  position: relative;
+  outline: 2px solid #258c95;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.suite [role="tabpanel"][hidden] { display: none !important; }
+.suite [role="tabpanel"]:focus-visible { outline: 2px solid #258c95; outline-offset: 2px; }
+
+.suite-credit .wrap {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-areas: "header" "tabs" "content" "footer";
+  row-gap: 18px;
+}
+.suite-credit .suite-tabs { grid-area: tabs; }
+.suite-credit .credit-panels { grid-area: content; min-width: 0; }
+.suite-credit .credit-panels > .tool-panel { padding: 0; }
+.suite-credit[data-theme="color"] .suite-tabs > button {
+  background: transparent;
+  color: var(--suite-muted);
+}
+.suite-credit[data-theme="color"] .suite-tabs > button:hover { background: var(--suite-soft); color: var(--suite-accent); }
+.suite-credit[data-theme="color"] .suite-tabs > [aria-selected="true"] {
+  background: var(--suite-tint);
+  color: var(--suite-accent);
+}
+.suite-credit[data-theme="black"] { --suite-soft: var(--surface-soft); }
+.suite-credit .wrap > .suite-tabs { margin-bottom: 0; }
+
+.suite-consorcio .suite-tabs { margin-bottom: 0; }
+.suite-templates .suite-tabs {
+  width: min(calc(100% - var(--suite-gutter) * 2),calc(var(--suite-width) - var(--suite-gutter) * 2));
+  margin: 0 auto 16px;
+}
+.suite-templates .layout {
+  display: block;
+  width: min(100%, 1040px);
+  padding-top: 0;
+}
+.suite-templates .layout .column:not([hidden]) { display: block; }
+.suite-templates .column { padding-inline: 16px; }
+.suite-templates .column-head { margin-inline: -16px; padding-inline: 16px; }
+
 @media (max-width: 979px) {
-  .suite-credit .top-nav {
-    position: static;
-    display: flex;
-    justify-content: flex-start;
-    margin: 14px 0 9px;
-  }
-  .suite-credit .top-nav .menu-trigger {
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 9px;
-    width: auto;
-    height: auto;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid var(--suite-rule);
-    border-radius: var(--suite-control);
-    background: var(--suite-paper) !important;
-    color: var(--suite-ink) !important;
-    font-size: .82rem;
-  }
-  .suite-credit .menu-trigger .suite-menu-icon {
-    display: grid;
-    gap: 3px;
-    width: 17px;
-    margin: 0;
-    height: auto;
-    background: none;
-  }
-  .suite-credit .menu-trigger .suite-menu-icon span {
-    width: 17px;
-    height: 2px;
-    background: currentColor;
-  }
+  .suite-credit[data-theme] .wrap > .suite-hero { margin-bottom: 14px; }
+  .suite-credit .wrap > .suite-tabs { margin-bottom: 14px; }
+}
+@media (max-width: 720px) {
+  .suite .suite-tabs--six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .suite .suite-tabs > button { font-size: .78rem; padding-inline: 4px; }
+}
+@media print {
+  .suite .suite-tabs { display: none !important; }
 }

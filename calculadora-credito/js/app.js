@@ -191,67 +191,11 @@ function focusResult(id){
   requestAnimationFrame(()=>$(id)?.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 function formatDateBR(date){return date?date.toLocaleDateString('pt-BR'): '—';}
-const carousel=$('toolsCarousel'), tabs=[...document.querySelectorAll('.tool-tab')], dots=[...document.querySelectorAll('.tool-dots i')];
-const toolCount=tabs.length;
-function normalizeTool(index){return (index+toolCount)%toolCount;}
-function centerActiveTab(){}
-function goTool(index,smooth=true){
-  index=normalizeTool(index);
-  const panel=carousel.children[index];
-  carousel.scrollTo({left:panel.offsetLeft-carousel.children[0].offsetLeft,behavior:smooth?'smooth':'auto'});
-  setToolState(index,smooth);
-  requestAnimationFrame(()=>carousel.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'}));
+const creditTabs=window.ToolsTabs.mount($('creditTabs'));
+function goTool(index){
+  creditTabs.select(index,{focus:true,reveal:true});
 }
-function setToolState(index,smooth=true){
-  index=normalizeTool(index);
-  tabs.forEach((t,i)=>{const selected=i===index;t.classList.toggle('active',selected);t.setAttribute('aria-current',selected?'page':'false');});
-  dots.forEach((d,i)=>d.classList.toggle('active',i===index));
-  centerActiveTab(index,smooth);
-}
-const menuTrigger=$('menuTrigger'),toolMenu=$('toolMenu'),menuBackdrop=$('menuBackdrop'),menuClose=$('menuClose');
-const desktopLayout=window.matchMedia('(min-width: 980px)');
-function setMenu(open){
-  const wasOpen=toolMenu.classList.contains('open');
-  const mobileOpen=Boolean(open&&!desktopLayout.matches);
-  toolMenu.classList.toggle('open',mobileOpen);
-  menuBackdrop.hidden=!mobileOpen;
-  toolMenu.setAttribute('aria-hidden',String(!desktopLayout.matches&&!mobileOpen));
-  toolMenu.inert=!(desktopLayout.matches||mobileOpen);
-  menuTrigger.setAttribute('aria-expanded',String(mobileOpen));
-  document.body.classList.toggle('menu-open',mobileOpen);
-  if(wasOpen&&!mobileOpen&&!desktopLayout.matches)menuTrigger.focus({preventScroll:true});
-}
-desktopLayout.addEventListener('change',()=>setMenu(false));
-setMenu(false);
-menuTrigger?.addEventListener('click',()=>setMenu(!toolMenu.classList.contains('open')));
-menuClose?.addEventListener('click',()=>setMenu(false));
-menuBackdrop?.addEventListener('click',()=>setMenu(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
-tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{goTool(i);setMenu(false);}));
-document.querySelectorAll('.offer-link').forEach(button=>button.addEventListener('click',()=>goTool(toolCount-1)));
-
-let activeTool=0,startX=null,startY=null;
-carousel.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;startX=e.clientX;startY=e.clientY;},{passive:true});
-carousel.addEventListener('pointerup',e=>{
-  if(startX===null)return;
-  const dx=e.clientX-startX,dy=e.clientY-startY;
-  startX=startY=null;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){
-    if(activeTool===toolCount-1&&dx<0){goTool(0);return;}
-    if(activeTool===0&&dx>0){goTool(toolCount-1);return;}
-  }
-},{passive:true});
-
-let scrollTimer;
-carousel.addEventListener('scroll',()=>{
-  clearTimeout(scrollTimer);
-  scrollTimer=setTimeout(()=>{
-    const width=carousel.clientWidth||1;
-    activeTool=Math.max(0,Math.min(toolCount-1,Math.round(carousel.scrollLeft/width)));
-    setToolState(activeTool);
-  },80);
-},{passive:true});
-setToolState(0,false);
+document.querySelectorAll('.offer-link').forEach(button=>button.addEventListener('click',()=>goTool(5)));
 
 function updateFieldState(id, valid){
   $(id).classList.toggle('field-valid',valid);

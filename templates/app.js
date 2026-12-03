@@ -28,8 +28,10 @@ function status(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeou
 function persist(){try{localStorage.setItem(key,JSON.stringify({saved,favorites}));return true}catch{status('Não foi possível salvar neste navegador.');return false}}
 let recovered=0;
 try{const data=JSON.parse(localStorage.getItem(key)||'{}');saved=templateList(data.saved);favorites=stringList(data.favorites);const old=templateList(data.baseChanges);for(const t of old){const id='custom-recovered-'+t.id;if(!saved.some(x=>x.id===id)){saved.push({...t,id});recovered++}if(favorites.includes(t.id)&&!favorites.includes(id))favorites.push(id)}if(old.length||stringList(data.baseDeleted).length)persist()}catch{}
-function tab(t){document.querySelector('.layout').dataset.active=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===t)))}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+const templateTabs=window.ToolsTabs.mount($('templateTabs'),{
+  onChange(id){document.querySelector('.layout').dataset.active=id;}
+});
+function tab(t){templateTabs.select(t,{focus:true,reveal:true})}
 async function copy(s){if(!s.trim())return;try{await navigator.clipboard.writeText(s)}catch{const a=node('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(!ok){status('Não foi possível copiar. Selecione o texto manualmente.');return}}status('Mensagem copiada.')}
 function favorite(t){favorites=favorites.includes(t.id)?favorites.filter(x=>x!==t.id):[...favorites,t.id];persist();render()}
 function requestToken(){
