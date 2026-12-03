@@ -66,22 +66,7 @@
   }
   function setError(id, error) { $(id).textContent = error ? String(error.message || error) : ""; }
   function showTab(id) {
-    document.querySelectorAll(".tab").forEach((button) => {
-      const selected = button.dataset.tab === id;
-      button.classList.toggle("active", selected);
-      button.setAttribute("aria-selected", String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    });
-    document.querySelectorAll(".panel").forEach((panel) => {
-      const selected = panel.id === "painel-" + id;
-      panel.classList.toggle("active", selected);
-      panel.hidden = !selected;
-    });
-    const modePicker = document.querySelector(".mode-picker");
-    if (modePicker) modePicker.hidden = id !== "comparar";
-    if (id === "oferta") renderOffer();
-    const heading = $("painel-" + id).querySelector("h2");
-    if (heading) heading.scrollIntoView({ behavior: "smooth", block: "start" });
+    consorcioTabs.select(id, { focus: true, reveal: true });
   }
   function totalComReajuste(parcela, meses, anual) {
     if (anual === 0) return parcela * meses;
@@ -505,18 +490,12 @@
     }
   };
 
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => showTab(tab.dataset.tab));
-    tab.addEventListener("keydown", (event) => {
-      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
-      event.preventDefault();
-      const tabs = Array.from(document.querySelectorAll(".tab"));
-      const index = tabs.indexOf(tab);
-      const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
-        (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
-      tabs[next].focus();
-      showTab(tabs[next].dataset.tab);
-    });
+  const consorcioTabs = window.ToolsTabs.mount($("consorcioTabs"), {
+    onChange(id) {
+      const modePicker = document.querySelector(".mode-picker");
+      if (modePicker) modePicker.hidden = id !== "comparar";
+      if (id === "oferta") renderOffer();
+    }
   });
   document.querySelectorAll(".example[data-example]").forEach((button) => {
     button.addEventListener("click", () => {

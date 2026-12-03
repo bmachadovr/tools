@@ -3,40 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Tools</title>
-  <style>
-    :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1000px;margin:auto;padding:56px 22px}header{margin-bottom:42px}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#64748b}h1{font-size:clamp(2.3rem,7vw,4.7rem);line-height:.95;margin:10px 0 16px;letter-spacing:-.055em}header p{max-width:620px;color:#64748b;font-size:1.05rem;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e4e8ef;border-radius:22px;padding:25px;transition:.18s ease}.card:hover{transform:translateY(-2px);border-color:#aeb8c8}.icon{width:46px;height:46px;border-radius:13px;background:#172033;color:white;display:grid;place-items:center;font-weight:800;margin-bottom:30px}.card h2{margin:0 0 9px;font-size:1.25rem}.card p{margin:0;color:#667085;line-height:1.55}.go{display:inline-block;margin-top:25px;font-weight:750;color:#172033}.soon{opacity:.55;pointer-events:none}footer{margin-top:55px;color:#98a2b3;font-size:.85rem}@media(max-width:520px){.wrap{padding:38px 18px}header{margin-bottom:30px}}
-  </style>
+  <meta name="theme-color" content="#122b37">
+  <title>Tools | Central de ferramentas</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/tools-mark.svg">
+  <link rel="stylesheet" href="./assets/tools.css?v=2">
 </head>
-<body>
-  <main class="wrap">
-    <header>
-      <div class="eyebrow">bmachadovr · web tools</div>
-      <h1>Tools</h1>
-      <p>Uma caixa de ferramentas simples para cálculos, simulações e utilidades do dia a dia. Tudo roda diretamente no navegador.</p>
-    </header>
-    <section class="grid" aria-label="Ferramentas disponíveis">
-      <a class="card" href="./calculadora-credito/">
-        <div class="icon">R$</div>
-        <h2>Calculadora de Crédito</h2>
-        <p>Calcule saldo, parcela, prazo ou taxa. Consulte a evolução de operações pelo Sistema Price.</p>
-        <span class="go">Abrir ferramenta →</span>
-      </a>
-      <a class="card" href="./calculadora-consorcio/">
-        <div class="icon">◈</div>
-        <h2>Calculadora de Consórcio</h2>
-        <p>Compare alternativas de compra, planeje lances, analise propostas e crie resumos comerciais.</p>
-        <span class="go">Abrir ferramenta →</span>
-      </a>
-      <a class="card" href="./templates/">
-        <div class="icon">Aa</div>
-        <h2>Gerador de Templates</h2>
-        <p>Encontre mensagens comerciais, organize seus favoritos e crie templates personalizados para WhatsApp.</p>
-        <span class="go">Abrir ferramenta →</span>
-      </a>
-    </section>
-    <footer>Novas ferramentas serão adicionadas aqui.</footer>
-  </main>
+<body class="suite suite-home">
+<nav class="suite-nav" aria-label="Navegação principal">
+  <div class="suite-nav__inner">
+    <a class="suite-brand" href="./" aria-label="Tools, início" aria-current="page">
+      <span class="suite-brand__mark" aria-hidden="true"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M2 2h5v5H2zm9 0h5v5h-5zm-9 9h5v5H2zm9 0h5v5h-5z"/></svg></span>
+      Tools
+    </a>
+    <div class="suite-nav__links">
+      <a href="./calculadora-credito/">Crédito</a>
+      <a href="./calculadora-consorcio/">Consórcio</a>
+      <a href="./templates/">Templates</a>
+    </div>
+  </div>
+</nav>
+<main class="suite-frame">
+<header class="suite-hero">
+  <div class="suite-hero__layout">
+    <div class="suite-hero__row">
+      <span class="suite-hero__icon" aria-hidden="true">✦</span>
+      <div class="suite-hero__copy">
+        <p class="suite-hero__eyebrow">Central de ferramentas</p>
+        <h1>Tools</h1>
+        <p class="suite-hero__lead">Simulações e utilidades para o dia a dia. Escolha uma ferramenta abaixo ou navegue pelo menu.</p>
+      </div>
+    </div>
+  </div>
+</header>
+  <section aria-labelledby="tools-heading">
+    <h2 class="suite-heading" id="tools-heading">Todas as ferramentas</h2>
+    <div class="suite-tile-grid">
+    <a class="suite-tile" href="./calculadora-credito/">
+      <span class="suite-tile__icon" aria-hidden="true">R$</span>
+      <h3>Calculadora de Crédito</h3>
+      <p>Simule parcelas, compare empréstimos e acompanhe a evolução de saldo, prazos e taxas.</p>
+      <span class="suite-tile__go">Abrir ferramenta <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="suite-tile" href="./calculadora-consorcio/">
+      <span class="suite-tile__icon" aria-hidden="true">◇</span>
+      <h3>Calculadora de Consórcio</h3>
+      <p>Compare alternativas de compra, planeje lances e monte propostas com suas premissas.</p>
+      <span class="suite-tile__go">Abrir ferramenta <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="suite-tile" href="./templates/">
+      <span class="suite-tile__icon" aria-hidden="true">Aa</span>
+      <h3>Gerador de Templates</h3>
+      <p>Encontre mensagens comerciais, salve favoritos e adapte modelos para WhatsApp.</p>
+      <span class="suite-tile__go">Abrir ferramenta <span aria-hidden="true">→</span></span>
+    </a>
+    </div>
+  </section>
+  <footer>Ferramentas independentes · Desenvolvido por bmachado.dev</footer>
+</main>
 </body>
 </html>

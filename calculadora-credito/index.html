@@ -1,24 +1,43 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f5"><title>Calculadora de Crédito</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="css/app.css?v=20261002-02"><link rel="stylesheet" href="css/redesign.css?v=20261201-01"></head>
-<body data-theme="color"><main class="wrap"><header><div class="tools-header-nav"><a class="back" href="../">← Todas as ferramentas</a><div class="theme-switcher" role="group" aria-label="Tema"><button type="button" class="theme-option active" data-theme="color" aria-pressed="true">Color</button><button type="button" class="theme-option" data-theme="white" aria-pressed="false">White</button><button type="button" class="theme-option" data-theme="black" aria-pressed="false">Black</button></div></div><p class="eyebrow">FINANÇAS</p><h1>Calculadora de Crédito</h1><p class="lead">Simule parcelas, compare opções de crédito e entenda o impacto das suas escolhas. Tudo direto no navegador.</p></header>
-
-<div class="top-nav"><button type="button" class="menu-trigger" id="menuTrigger" aria-label="Abrir menu de ferramentas" aria-expanded="false" aria-controls="toolMenu"><span></span><span></span><span></span></button></div>
-<div class="menu-backdrop" id="menuBackdrop" hidden></div>
-<nav class="tool-menu" id="toolMenu" aria-label="Ferramentas" aria-hidden="true">
-<div class="tool-menu-head"><strong>Ferramentas</strong><button type="button" class="menu-close" id="menuClose" aria-label="Fechar menu">×</button></div>
-<p class="menu-intro">Selecione a operação que deseja analisar.</p>
-<div class="tool-menu-list">
-<button type="button" class="tool-tab active" data-tool="0">Simular crédito</button>
-<button type="button" class="tool-tab" data-tool="1">Simular portabilidade</button>
-<button type="button" class="tool-tab" data-tool="2">Simular troca de dívida</button>
-<button type="button" class="tool-tab" data-tool="3">Simular amortização</button>
-<button type="button" class="tool-tab" data-tool="4">Simular saldo futuro</button>
-<button type="button" class="tool-tab" data-tool="5">Gerar oferta</button>
-</div>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122b37"><title>Calculadora de Crédito</title><link rel="stylesheet" href="css/app.css?v=20261002-02"><link rel="stylesheet" href="css/redesign.css?v=20261201-01"><link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=2">
+<script src="../assets/tools-tabs.js?v=2" defer></script></head>
+<body class="suite suite-credit" data-theme="color">
+<nav class="suite-nav" aria-label="Navegação principal">
+  <div class="suite-nav__inner">
+    <a class="suite-brand" href="../" aria-label="Tools, início">
+      <span class="suite-brand__mark" aria-hidden="true"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M2 2h5v5H2zm9 0h5v5h-5zm-9 9h5v5H2zm9 0h5v5h-5z"/></svg></span>
+      Tools
+    </a>
+    <div class="suite-nav__links">
+      <a href="../calculadora-credito/" aria-current="page">Crédito</a>
+      <a href="../calculadora-consorcio/">Consórcio</a>
+      <a href="../templates/">Templates</a>
+    </div>
+  </div>
 </nav>
-<div class="tool-dots" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div>
+<main class="wrap"><header class="suite-hero">
+  <div class="suite-hero__layout">
+    <div class="suite-hero__row">
+      <span class="suite-hero__icon" aria-hidden="true">R$</span>
+      <div class="suite-hero__copy">
+        <p class="suite-hero__eyebrow">Finanças</p>
+        <h1>Calculadora de Crédito</h1>
+        <p class="suite-hero__lead">Simule parcelas, compare opções de crédito e entenda o impacto das suas escolhas. Tudo direto no navegador.</p>
+      </div>
+    </div>
+    <div class="theme-switcher" role="group" aria-label="Tema"><button type="button" class="theme-option active" data-theme="color" aria-pressed="true">Color</button><button type="button" class="theme-option" data-theme="white" aria-pressed="false">White</button><button type="button" class="theme-option" data-theme="black" aria-pressed="false">Black</button></div>
+  </div>
+</header>
 
-<div class="tools-carousel" id="toolsCarousel">
-<section class="tool-panel">
+<nav class="suite-tabs suite-tabs--six" id="creditTabs" role="tablist" aria-label="Funções da ferramenta">
+  <button type="button" class="tool-tab" id="credito-aba-0" role="tab" aria-controls="credito-painel-0" aria-selected="true" tabindex="0" data-tab="0">Simular crédito</button>
+  <button type="button" class="tool-tab" id="credito-aba-1" role="tab" aria-controls="credito-painel-1" aria-selected="false" tabindex="-1" data-tab="1">Portabilidade</button>
+  <button type="button" class="tool-tab" id="credito-aba-2" role="tab" aria-controls="credito-painel-2" aria-selected="false" tabindex="-1" data-tab="2">Troca de dívida</button>
+  <button type="button" class="tool-tab" id="credito-aba-3" role="tab" aria-controls="credito-painel-3" aria-selected="false" tabindex="-1" data-tab="3">Amortização</button>
+  <button type="button" class="tool-tab" id="credito-aba-4" role="tab" aria-controls="credito-painel-4" aria-selected="false" tabindex="-1" data-tab="4">Saldo futuro</button>
+  <button type="button" class="tool-tab" id="credito-aba-5" role="tab" aria-controls="credito-painel-5" aria-selected="false" tabindex="-1" data-tab="5">Gerar oferta</button>
+</nav>
+<div class="credit-panels">
+<section class="tool-panel" id="credito-painel-0" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-0">
 <div class="card tool-card"><div class="tool-heading"><h2>Simular crédito</h2><p>Informe a taxa mensal e dois entre valor contratado, prazo e parcela mensal. O campo restante será calculado automaticamente, com o IOF incluído na simulação.</p></div>
 <div class="how-to"><strong>Como usar</strong><p>Escolha <b>Novo</b> ou <b>Renovação</b>. Informe a taxa mensal e preencha apenas <b>dois</b> destes campos: valor contratado, prazo ou parcela. Deixe em branco o que deseja descobrir. Na renovação, informe também o saldo devedor atual.</p><div class="example-row"><button type="button" class="example-button" data-example="credit">Preencher exemplo</button><span>Exemplo: R$ 10 mil em 36 meses a 1,80% ao mês.</span></div><p class="example-note" data-example-status="credit" role="status" hidden>Dados fictícios carregados. Clique em <b>Calcular</b> para ver o resultado. Para usar dados reais, clique em <b>Limpar</b> antes de preencher.</p></div>
 <form id="simulateForm" novalidate>
@@ -50,7 +69,7 @@
 </form>
 <section id="simulationResult" class="result embedded hidden" aria-live="polite"><p class="result-label" id="simResultTitle">Parcela estimada</p><strong id="simPayment"></strong><div class="simulation-meta"><div class="balance-stat"><span>Valor financiado</span><b id="simFinanced"></b></div><div class="balance-stat"><span>IOF estimado</span><b id="simIof"></b></div><div class="balance-stat" id="simRenewalStat"><span id="simReleasedLabel">Valor liberado</span><b id="simReleased"></b></div><div class="balance-stat hidden" id="simOldBalanceIofStat"><span>IOF sobre saldo renovado</span><b id="simOldBalanceIof"></b></div></div><p class="assumption-note" id="simAssumption"></p><div class="next"><button type="button" class="secondary offer-link">Gerar oferta</button></div></section>
 </div></section>
-<section class="tool-panel">
+<section class="tool-panel" id="credito-painel-1" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-1" hidden>
 <div class="card tool-card"><div class="tool-heading"><h2>Simular portabilidade</h2><p>Informe os dados do contrato atual e a taxa oferecida pela instituição destino. Saldo, prazo e demais condições são mantidos para comparar apenas o efeito da nova taxa.</p></div>
 <div class="how-to"><strong>Como usar</strong><p>Na instituição de origem, preencha <b>três</b> entre saldo devedor, parcela, prazo restante e taxa mensal. Deixe <b>um em branco</b> para o sistema calcular. Depois, informe a taxa mensal oferecida pela instituição de destino.</p><div class="example-row"><button type="button" class="example-button" data-example="portability">Preencher exemplo</button><span>Exemplo: saldo de R$ 30 mil, 36 meses restantes; taxa de 1,60% para 1,20%.</span></div><p class="example-note" data-example-status="portability" role="status" hidden>Dados fictícios carregados. Clique em <b>Calcular</b> para ver o resultado. Para usar dados reais, clique em <b>Limpar</b> antes de preencher.</p></div>
 <form id="calcForm" novalidate>
@@ -77,7 +96,7 @@
 <section id="result" class="result embedded hidden" aria-live="polite"><p class="result-label">Parcela na instituição destino</p><strong id="resultValue"></strong><div class="simulation-meta"><div class="balance-stat"><span>Parcela na origem</span><b id="portOriginPayment"></b></div><div class="balance-stat"><span>Saldo portado na efetivação</span><b id="portUpdatedBalance"></b></div><div class="balance-stat"><span>Taxa na origem</span><b id="portOriginRate"></b></div><div class="balance-stat"><span>Taxa no destino</span><b id="portDestinationRate"></b></div><div class="balance-stat"><span>Carência até a 1ª parcela</span><b id="portGraceDays"></b></div><div class="balance-stat"><span>IOF</span><b>Não incide</b></div></div><p id="resultExtra" class="assumption-note"></p><div class="next"><button type="button" id="sendToUpdate">Usar origem em Projetar saldo</button><button type="button" id="showEvolution">Ver evolução da origem</button></div><p id="resultLabel" class="hidden"></p><div class="next"><button type="button" class="secondary offer-link">Gerar oferta</button></div></section>
 <section id="evolution" class="embedded hidden"><div class="section-head"><h3>Evolução estimada da origem</h3><button type="button" class="secondary small" id="hideEvolution">Fechar</button></div><div class="table-wrap"><table><thead><tr><th>#</th><th>Saldo inicial</th><th>Juros</th><th>Amortização</th><th>Parcela</th><th>Saldo final</th></tr></thead><tbody id="scheduleBody"></tbody></table></div></section>
 </div></section>
-<section class="tool-panel"><div class="card tool-card"><div class="tool-heading"><h2>Simular troca de dívida</h2><p>Compare uma nova operação com o empréstimo atual. O sistema identifica automaticamente se haverá liquidação ou amortização parcial.</p></div>
+<section class="tool-panel" id="credito-painel-2" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-2" hidden><div class="card tool-card"><div class="tool-heading"><h2>Simular troca de dívida</h2><p>Compare uma nova operação com o empréstimo atual. O sistema identifica automaticamente se haverá liquidação ou amortização parcial.</p></div>
 <div class="how-to"><strong>Como usar</strong><p>Preencha os dados do empréstimo atual e da nova operação. Se quiser destinar somente parte do novo crédito à dívida antiga, informe o <b>valor a amortizar</b>. Escolha se deseja reduzir as parcelas ou o prazo do contrato atual.</p><div class="example-row"><button type="button" class="example-button" data-example="exchange">Preencher exemplo</button><span>Exemplo: nova operação de R$ 18 mil para amortizar R$ 10 mil da dívida atual.</span></div><p class="example-note" data-example-status="exchange" role="status" hidden>Dados fictícios carregados. Clique em <b>Calcular</b> para ver o resultado. Para usar dados reais, clique em <b>Limpar</b> antes de preencher.</p></div>
 <form id="exchangeForm" novalidate>
 <div class="portability-card">
@@ -127,7 +146,7 @@
 </div></div>
 <p class="assumption-note" id="exIofNotice"></p><p class="assumption-note" id="exSummary"></p><p class="assumption-note">O cálculo compara fluxos nominais.</p><div class="next"><button type="button" class="secondary offer-link">Gerar oferta</button></div></section>
 </div></section>
-<section class="tool-panel"><div class="card tool-card"><div class="tool-heading"><h2>Simular amortização</h2><p>Compare o efeito de uma amortização extraordinária reduzindo o prazo ou o valor da parcela.</p></div>
+<section class="tool-panel" id="credito-painel-3" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-3" hidden><div class="card tool-card"><div class="tool-heading"><h2>Simular amortização</h2><p>Compare o efeito de uma amortização extraordinária reduzindo o prazo ou o valor da parcela.</p></div>
 <div class="how-to"><strong>Como usar</strong><p>Informe quanto ainda deve, o valor da parcela, quantas faltam, a taxa mensal e quanto pretende antecipar. O resultado mostra a diferença entre terminar de pagar antes ou reduzir o valor das parcelas.</p><div class="example-row"><button type="button" class="example-button" data-example="amortization">Preencher exemplo</button><span>Exemplo: amortizar R$ 5 mil de uma dívida de R$ 15 mil.</span></div><p class="example-note" data-example-status="amortization" role="status" hidden>Dados fictícios carregados. Clique em <b>Calcular</b> para ver o resultado. Para usar dados reais, clique em <b>Limpar</b> antes de preencher.</p></div>
 <form id="amortizeForm" novalidate><div class="portability-card"><h3>Dados da operação</h3><div class="grid">
 <label>Saldo devedor <span>R$</span><input id="amPv" inputmode="numeric"></label>
@@ -147,7 +166,7 @@
 <div class="balance-stat amortization-interest-stat"><span>Economia de juros · parcela</span><b id="amInterestPayment"></b></div>
 </div><p class="assumption-note">Estimativa pelo sistema Price, sem tarifas, seguros ou outros eventos do contrato.</p><div class="next"><button type="button" class="secondary offer-link">Gerar oferta</button></div></section>
 </div></section>
-<section class="tool-panel">
+<section class="tool-panel" id="credito-painel-4" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-4" hidden>
 <div class="card tool-card"><div class="tool-heading"><h2>Simular saldo futuro</h2><p>Veja quanto poderá faltar pagar em uma data futura.</p></div><div class="how-to"><strong>Como usar</strong><p>Informe o saldo devedor atual, o valor da parcela, a taxa mensal e a data que deseja consultar. O sistema estima o saldo que restará naquela data, considerando os pagamentos previstos.</p><div class="example-row"><button type="button" class="example-button" data-example="future">Preencher exemplo</button><span>Exemplo: projetar uma dívida de R$ 15 mil para daqui a seis meses.</span></div><p class="example-note" data-example-status="future" role="status" hidden>Dados fictícios carregados. Clique em <b>Projetar saldo</b>. Para usar dados reais, clique em <b>Limpar</b> antes de preencher.</p></div><div class="portability-card"><h3>Dados do contrato</h3><div class="grid">
 <label>Saldo devedor <span>R$</span><input id="upPv" inputmode="numeric"></label>
 <label>Valor da parcela <span>R$</span><input id="upPmt" inputmode="numeric"></label>
@@ -163,7 +182,7 @@
 <p id="updateError" class="error" role="alert"></p>
 <div id="updatedBalanceResult" class="balance-summary hidden"><p class="result-label" id="updatedBalanceDate"></p><strong id="updatedBalanceValue"></strong><p class="balance-caption">Saldo devedor estimado</p><div class="balance-meta"><div class="balance-stat"><b id="paidPeriods"></b><span>parcelas transcorridas</span></div><div class="balance-stat"><b id="remainingPeriods"></b><span>parcelas restantes</span></div><div class="balance-stat"><span>Próximo vencimento</span><b id="updatedNextDue"></b></div></div><p class="assumption-note">Valores em atraso foram desconsiderados.</p><div class="next"><button type="button" class="secondary offer-link">Gerar oferta</button></div></div>
 </div></section>
-<section class="tool-panel"><div class="card tool-card"><div class="tool-heading"><h2>Gerar oferta</h2><p>Transforme o resultado de uma simulação em uma mensagem fácil de compartilhar.</p></div>
+<section class="tool-panel" id="credito-painel-5" role="tabpanel" tabindex="0" aria-labelledby="credito-aba-5" hidden><div class="card tool-card"><div class="tool-heading"><h2>Gerar oferta</h2><p>Transforme o resultado de uma simulação em uma mensagem fácil de compartilhar.</p></div>
 <div class="how-to"><strong>Como usar</strong><p>Faça primeiro um cálculo em qualquer uma das ferramentas. Depois, volte aqui para conferir o resumo, incluir o nome do cliente se desejar e copiar a mensagem ou enviá-la pelo WhatsApp.</p><div class="example-row"><button type="button" class="example-button" data-example="offer">Ver oferta de exemplo</button><span>Cria uma simulação fictícia para conhecer a apresentação.</span></div><p class="example-note" data-example-status="offer" role="status" hidden>Somente demonstração: não copie ou envie como oferta real.</p></div>
 <div class="portability-card"><h3>Personalização</h3><div class="grid"><label>Nome do cliente <span>opcional</span><input id="offerClientName" autocomplete="off"></label></div></div>
 <div class="portability-card"><h3>Destaques calculados</h3><section id="insightsHub" class="result embedded"><div id="insightsHubList" class="simulation-meta"><div class="balance-stat"><span>Aguardando cálculo</span><b>Use uma das ferramentas para gerar uma oferta.</b></div></div><p class="assumption-note">Os destaques são gerados por regras matemáticas, sem IA, a partir dos números da última simulação.</p></section></div>
@@ -171,4 +190,4 @@
 </div></section>
 
 </div>
-<footer><p>Simulação matemática baseada exclusivamente nos dados informados, não é válida como proposta.<br>O saldo oficial pode variar conforme as condições e eventos do contrato.</p><p>Desenvolvido por: bmachado.dev - 2026<br>Reprodução comercial não autorizada.</p></footer></main><script type="module" src="js/app.js?v=20261117-02"></script></body></html>
+<footer><p>Simulação matemática baseada exclusivamente nos dados informados, não é válida como proposta.<br>O saldo oficial pode variar conforme as condições e eventos do contrato.</p><p>Desenvolvido por: bmachado.dev - 2026<br>Reprodução comercial não autorizada.</p></footer></main><script type="module" src="js/app.js?v=20261203-ux"></script></body></html>
