@@ -31,6 +31,8 @@ document.querySelectorAll('.theme-option').forEach(button=>button.addEventListen
 
 let lastOfferInsights=[];
 let lastOfferIsExample=false;
+let activeOfferContext=null;
+const offerByContext=new Map();
 function buildOfferText(){
   if(!lastOfferInsights.length)return 'Faça uma simulação para gerar a oferta.';
   const name=$('offerClientName')?.value.trim();
@@ -46,13 +48,24 @@ function refreshOfferPreview(){
   if(exampleNote)exampleNote.hidden=!lastOfferIsExample;
 }
 function renderInsights(context,data){
-  const insights=offerInsights(context,data),hub=$('insightsHubList'); if(!hub)return;
+  offerByContext.set(context,{insights:offerInsights(context,data),example:isExampleContext(context)});
+  selectOfferContext(context);
+}
+function selectOfferContext(context){
+  const hub=$('insightsHubList'); if(!hub)return;
+  const offer=offerByContext.get(context);
+  activeOfferContext=offer?context:null;
+  const insights=offer?.insights??[];
   lastOfferInsights=insights;
-  lastOfferIsExample=isExampleContext(context);
+  lastOfferIsExample=offer?.example??false;
   hub.innerHTML='';
   for(const item of insights){const box=document.createElement('div');box.className='balance-stat';const span=document.createElement('span');span.textContent=item.title;const b=document.createElement('b');b.textContent=item.text;box.append(span,b);hub.appendChild(box);}
   if(!insights.length)hub.innerHTML='<div class="balance-stat"><span>Sem argumento adicional</span><b>Os dados calculados não produziram um destaque comercial relevante.</b></div>';
   refreshOfferPreview();
+}
+function clearOfferContext(context){
+  offerByContext.delete(context);
+  if(activeOfferContext===context)selectOfferContext(null);
 }
 $('offerClientName')?.addEventListener('input',refreshOfferPreview);
 $('copyOffer')?.addEventListener('click',async()=>{
@@ -138,7 +151,7 @@ function updateCalculateState() {
   $('calculate').disabled = !(validCount === 3 && emptyCount === 1 && destinationValid);
 }
 ['pv','pmt','n','i','portI'].forEach(id => $(id).addEventListener('input', updateCalculateState));
-['portEffectiveDate','portFirstDue'].forEach(id=>$(id).addEventListener('input',()=>{$('result').classList.add('hidden');}));
+['portEffectiveDate','portFirstDue'].forEach(id=>$(id).addEventListener('input',()=>{$('result').classList.add('hidden');clearOfferContext('comparison');}));
 updateCalculateState();
 form.addEventListener('submit',e=>{e.preventDefault();$('error').textContent='';$('evolution').classList.add('hidden');try{
   for(const id of ['due','baseDate','firstDue']){if(!validDate($(id).value))throw new Error('Informe uma data válida no formato DD/MM/AAAA.');}
@@ -175,8 +188,8 @@ form.addEventListener('submit',e=>{e.preventDefault();$('error').textContent='';
   ],'comparison');
   focusResult('result');
   renderInsights('comparison',{diff:{payment:difference,totalPaid:difference*current.n,periods:0}});
-}catch(err){$('result').classList.add('hidden');$('error').textContent=err.message;}});
-$('clear').addEventListener('click',()=>{form.reset();['pv','pmt','n','i','portI','portEffectiveDate','portFirstDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('result').classList.add('hidden');$('evolution').classList.add('hidden');$('error').textContent='';current=null;updateCalculateState();});
+}catch(err){$('result').classList.add('hidden');clearOfferContext('comparison');$('error').textContent=err.message;}});
+$('clear').addEventListener('click',()=>{form.reset();['pv','pmt','n','i','portI','portEffectiveDate','portFirstDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('result').classList.add('hidden');clearOfferContext('comparison');$('evolution').classList.add('hidden');$('error').textContent='';current=null;updateCalculateState();});
 $('showEvolution').addEventListener('click',()=>{if(!current)return;try{const pmt=current.pmt??paymentWithFirstPeriod(current.pv,current.i,current.n,current.firstPeriodDays);const schedule=buildSchedule(current.pv,current.i,pmt,Math.min(600,Math.ceil(current.n)+2),current.firstPeriodDays);const body=$('scheduleBody');body.innerHTML='';for(const r of schedule.rows){const tr=document.createElement('tr');[r.n,brl.format(r.opening),brl.format(r.interest),brl.format(r.amortization),brl.format(r.payment),brl.format(r.closing)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)}$('evolution').classList.remove('hidden');$('evolution').scrollIntoView({behavior:'smooth',block:'start'});}catch(err){$('error').textContent=err.message;}});
 $('hideEvolution').addEventListener('click',()=>$('evolution').classList.add('hidden'));
 
@@ -188,7 +201,13 @@ const creditTabs=window.ToolsTabs.mount($('creditTabs'));
 function goTool(index){
   creditTabs.select(index,{focus:true,reveal:true});
 }
-document.querySelectorAll('.offer-link').forEach(button=>button.addEventListener('click',()=>goTool(5)));
+const offerContexts=['simulation','comparison','exchange','amortization','futureBalance'];
+document.querySelectorAll('.offer-link').forEach(button=>button.addEventListener('click',()=>{
+  const panel=button.closest('.tool-panel');
+  const context=offerContexts[Number(panel.id.replace('credito-painel-',''))];
+  selectOfferContext(context);
+  goTool(5);
+}));
 
 function updateFieldState(id, valid){
   $(id).classList.toggle('field-valid',valid);
@@ -236,10 +255,10 @@ $('sendToUpdate').addEventListener('click',()=>{fillUpdateFromCurrent();goTool(4
 
 $('clearUpdate').addEventListener('click',()=>{
   ['upPv','upPmt','upN','upI','upBaseDate','upDue','updateDate'].forEach(id=>{$(id).value='';$(id).classList.remove('field-valid','field-invalid');});
-  $('updatedBalanceResult').classList.add('hidden');$('updateError').textContent='';validateUpdateForm();
+  $('updatedBalanceResult').classList.add('hidden');clearOfferContext('futureBalance');$('updateError').textContent='';validateUpdateForm();
 });
 $('calculateUpdateBalance').addEventListener('click',()=>{
-  $('updateError').textContent='';$('updatedBalanceResult').classList.add('hidden');
+  $('updateError').textContent='';$('updatedBalanceResult').classList.add('hidden');clearOfferContext('futureBalance');
   try{
     validateUpdateForm(); if($('calculateUpdateBalance').disabled)throw new Error('Preencha os campos essenciais com valores válidos.');
     const principal=parseBRNumber($('upPv').value),pmt=parseBRNumber($('upPmt').value),informedPeriods=parseBRNumber($('upN').value),periods=informedPeriods??600,monthlyRate=parseBRNumber($('upI').value)/100;
@@ -276,7 +295,7 @@ function setSimulationKind(kind){
   if(!renewal){
     for(const id of ['simBalance','simOriginalContractDate','simOriginalFinalDue']){$(id).value='';$(id).classList.remove('field-valid','field-invalid');}
   }
-  $('simulationResult').classList.add('hidden');
+  $('simulationResult').classList.add('hidden');clearOfferContext('simulation');
   validateSimulation();
 }
 kindButtons.forEach(button=>button.addEventListener('click',()=>setSimulationKind(button.dataset.kind)));
@@ -322,7 +341,7 @@ function solveSimulationMissing({amount,n,pmt,rate,contractDate,firstDue,origina
 }
 
 $('simulateForm').addEventListener('submit',e=>{
-  e.preventDefault();$('simulateError').textContent='';$('simulationResult').classList.add('hidden');
+  e.preventDefault();$('simulateError').textContent='';$('simulationResult').classList.add('hidden');clearOfferContext('simulation');
   try{
     validateSimulation();if($('simulate').disabled)throw new Error(simulationKind==='renewal'?'Na renovação, informe a taxa mensal, o saldo devedor atual e exatamente dois entre valor contratado, prazo e parcela mensal.':'Informe a taxa mensal e exatamente dois entre valor contratado, prazo e parcela mensal.');
     for(const id of ['simContractDate','simFirstDue','simOriginalContractDate','simOriginalFinalDue'])if(!validDate($(id).value))throw new Error('Informe uma data válida no formato DD/MM/AAAA.');
@@ -356,7 +375,7 @@ $('simulateForm').addEventListener('submit',e=>{
     focusResult('simulationResult');renderInsights('simulation',{...result,periods:result.periods??n,kind:simulationKind,outstandingBalance:simulationKind==='renewal'?parseBRNumber($('simBalance').value):0});validateSimulation();
   }catch(err){$('simulateError').textContent=err.message;}
 });
-$('clearSimulation').addEventListener('click',()=>{$('simulateForm').reset();['simAmount','simBalance','simN','simPmt','simI','simContractDate','simFirstDue','simOriginalContractDate','simOriginalFinalDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('simulateError').textContent='';$('simulationResult').classList.add('hidden');setSimulationKind('new');});
+$('clearSimulation').addEventListener('click',()=>{$('simulateForm').reset();['simAmount','simBalance','simN','simPmt','simI','simContractDate','simFirstDue','simOriginalContractDate','simOriginalFinalDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('simulateError').textContent='';$('simulationResult').classList.add('hidden');clearOfferContext('simulation');setSimulationKind('new');});
 setSimulationKind('new');
 
 function validateAmortization(){
@@ -369,7 +388,7 @@ function validateAmortization(){
 }
 ['amPv','amPmt','amN','amI','amExtra','amBaseDate','amDue'].forEach(id=>$(id).addEventListener('input',validateAmortization));
 $('amortizeForm').addEventListener('submit',e=>{
-  e.preventDefault();$('amortizeError').textContent='';$('amortizationResult').classList.add('hidden');
+  e.preventDefault();$('amortizeError').textContent='';$('amortizationResult').classList.add('hidden');clearOfferContext('amortization');
   try{
     validateAmortization();if($('amortize').disabled)throw new Error('Preencha os campos essenciais com valores válidos. A amortização deve ser menor que o saldo.');
     for(const id of ['amBaseDate','amDue'])if(!validDate($(id).value))throw new Error('Informe uma data válida no formato DD/MM/AAAA.');
@@ -396,7 +415,7 @@ $('amortizeForm').addEventListener('submit',e=>{
 });
 $('clearAmortization').addEventListener('click',()=>{
   $('amortizeForm').reset();['amPv','amPmt','amN','amI','amExtra','amBaseDate','amDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));
-  $('amortizeError').textContent='';$('amortizationResult').classList.add('hidden');validateAmortization();
+  $('amortizeError').textContent='';$('amortizationResult').classList.add('hidden');clearOfferContext('amortization');validateAmortization();
 });
 validateAmortization();
 
@@ -414,7 +433,7 @@ document.querySelectorAll('.exchange-mode-option').forEach(button=>button.addEve
   $('exchangeModeHelp').innerHTML=exchangeAmortizationMode==='term'
     ? 'Mantém o valor da parcela atual e <strong>reduz a quantidade de parcelas de modo decrescente</strong>. <strong class="required-rate-alert">Informe a taxa do empréstimo atual para realizar este cálculo.</strong>'
     : 'Mantém o prazo restante e reduz o valor das parcelas.';
-  $('exchangeResult').classList.add('hidden');validateExchange();
+  $('exchangeResult').classList.add('hidden');clearOfferContext('exchange');validateExchange();
 }));
 
 function validateExchange(){
@@ -455,7 +474,7 @@ function validateExchange(){
 }
 ['exBalance','exCurrentPayment','exCurrentN','exNewAmount','exNewPayment','exNewN','exAmortizeAmount','exCurrentI','exNewI','exBaseDate','exCurrentDue','exNewContractDate','exNewFirstDue'].forEach(id=>$(id).addEventListener('input',validateExchange));
 $('exchangeForm').addEventListener('submit',e=>{
-  e.preventDefault();$('exchangeError').textContent='';$('exchangeResult').classList.add('hidden');
+  e.preventDefault();$('exchangeError').textContent='';$('exchangeResult').classList.add('hidden');clearOfferContext('exchange');
   try{
     validateExchange();if($('exchange').disabled)throw new Error('Preencha os campos com valores válidos. Os prazos devem ser números inteiros entre 1 e 420 meses e o valor a amortizar, quando informado, não pode superar a nova operação.');
     for(const id of ['exBaseDate','exCurrentDue','exNewContractDate','exNewFirstDue'])if(!validDate($(id).value))throw new Error('Informe uma data válida no formato DD/MM/AAAA.');
@@ -512,7 +531,7 @@ $('exchangeForm').addEventListener('submit',e=>{
     focusResult('exchangeResult');renderInsights('exchange',r);
   }catch(err){$('exchangeError').textContent=err.message;}
 });
-$('clearExchange').addEventListener('click',()=>{$('exchangeForm').reset();['exBalance','exCurrentPayment','exCurrentN','exNewAmount','exNewPayment','exNewN','exAmortizeAmount','exCurrentI','exNewI','exBaseDate','exCurrentDue','exNewContractDate','exNewFirstDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('exchangeError').textContent='';$('exchangeResult').classList.add('hidden');validateExchange();});
+$('clearExchange').addEventListener('click',()=>{$('exchangeForm').reset();['exBalance','exCurrentPayment','exCurrentN','exNewAmount','exNewPayment','exNewN','exAmortizeAmount','exCurrentI','exNewI','exBaseDate','exCurrentDue','exNewContractDate','exNewFirstDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('exchangeError').textContent='';$('exchangeResult').classList.add('hidden');clearOfferContext('exchange');validateExchange();});
 validateExchange();
 
 // Eventos de exemplo são adicionados depois dos validadores e dos simuladores.
