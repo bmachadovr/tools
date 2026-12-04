@@ -1,5 +1,5 @@
 import { solve } from './features/calculator.js';
-import { payment, principal } from './core/price.js';
+import { payment, principal, paymentWithFirstPeriod } from './core/price.js';
 import { buildSchedule } from './core/schedule.js';
 import { brl, pct, parseBRNumber } from './utils/currency.js';
 import { updateBalance } from './features/update-balance.js';
@@ -140,13 +140,6 @@ function updateCalculateState() {
 ['pv','pmt','n','i','portI'].forEach(id => $(id).addEventListener('input', updateCalculateState));
 ['portEffectiveDate','portFirstDue'].forEach(id=>$(id).addEventListener('input',()=>{$('result').classList.add('hidden');}));
 updateCalculateState();
-function paymentWithFirstPeriod(principalValue,rateValue,periodsValue,firstPeriodDays=30){
-  if(firstPeriodDays===30)return payment(principalValue,rateValue,periodsValue);
-  const fraction=firstPeriodDays/30;
-  if(Math.abs(rateValue)<1e-14)return principalValue/periodsValue;
-  const annuityDueFactor=(1-Math.pow(1+rateValue,-periodsValue))/rateValue*(1+rateValue);
-  return principalValue*Math.pow(1+rateValue,fraction)/annuityDueFactor;
-}
 form.addEventListener('submit',e=>{e.preventDefault();$('error').textContent='';$('evolution').classList.add('hidden');try{
   for(const id of ['due','baseDate','firstDue']){if(!validDate($(id).value))throw new Error('Informe uma data válida no formato DD/MM/AAAA.');}
   const data=read(),r=solve(data);
@@ -184,7 +177,7 @@ form.addEventListener('submit',e=>{e.preventDefault();$('error').textContent='';
   renderInsights('comparison',{diff:{payment:difference,totalPaid:difference*current.n,periods:0}});
 }catch(err){$('result').classList.add('hidden');$('error').textContent=err.message;}});
 $('clear').addEventListener('click',()=>{form.reset();['pv','pmt','n','i','portI','portEffectiveDate','portFirstDue'].forEach(id=>$(id).classList.remove('field-valid','field-invalid'));$('result').classList.add('hidden');$('evolution').classList.add('hidden');$('error').textContent='';current=null;updateCalculateState();});
-$('showEvolution').addEventListener('click',()=>{if(!current)return;try{const pmt=current.pmt??payment(current.pv,current.i,current.n);const schedule=buildSchedule(current.pv,current.i,pmt,Math.min(600,Math.ceil(current.n)+2));const body=$('scheduleBody');body.innerHTML='';for(const r of schedule.rows){const tr=document.createElement('tr');[r.n,brl.format(r.opening),brl.format(r.interest),brl.format(r.amortization),brl.format(r.payment),brl.format(r.closing)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)}$('evolution').classList.remove('hidden');$('evolution').scrollIntoView({behavior:'smooth',block:'start'});}catch(err){$('error').textContent=err.message;}});
+$('showEvolution').addEventListener('click',()=>{if(!current)return;try{const pmt=current.pmt??paymentWithFirstPeriod(current.pv,current.i,current.n,current.firstPeriodDays);const schedule=buildSchedule(current.pv,current.i,pmt,Math.min(600,Math.ceil(current.n)+2),current.firstPeriodDays);const body=$('scheduleBody');body.innerHTML='';for(const r of schedule.rows){const tr=document.createElement('tr');[r.n,brl.format(r.opening),brl.format(r.interest),brl.format(r.amortization),brl.format(r.payment),brl.format(r.closing)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)}$('evolution').classList.remove('hidden');$('evolution').scrollIntoView({behavior:'smooth',block:'start'});}catch(err){$('error').textContent=err.message;}});
 $('hideEvolution').addEventListener('click',()=>$('evolution').classList.add('hidden'));
 
 function focusResult(id){
@@ -231,7 +224,7 @@ validateUpdateForm();
 function fillUpdateFromCurrent(){
   if(!current)return;
   $('upPv').value=(current.pv).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-  $('upPmt').value=(current.pmt??payment(current.pv,current.i,current.n)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('upPmt').value=(current.pmt??paymentWithFirstPeriod(current.pv,current.i,current.n,current.firstPeriodDays)).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('upN').value=Math.ceil(current.n).toLocaleString('pt-BR');
   $('upI').value=(current.i*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('upBaseDate').value=formatDateBR(current.baseDate);
