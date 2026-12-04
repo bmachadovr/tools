@@ -1,64 +1,53 @@
-export function payment(principal, rate, periods) {
-  validatePositive(principal, 'principal'); validatePeriods(periods);
-  if (rate < 0) throw new Error('Taxa não pode ser negativa.');
-  if (Math.abs(rate) < 1e-14) return principal / periods;
-  return principal * rate / (1 - Math.pow(1 + rate, -periods));
-}
-export function principal(paymentValue, rate, periods) {
-  validatePositive(paymentValue, 'parcela'); validatePeriods(periods);
-  if (rate < 0) throw new Error('Taxa não pode ser negativa.');
-  if (Math.abs(rate) < 1e-14) return paymentValue * periods;
-  return paymentValue * (1 - Math.pow(1 + rate, -periods)) / rate;
-}
-export function periods(principalValue, paymentValue, rate) {
-  validatePositive(principalValue, 'saldo'); validatePositive(paymentValue, 'parcela');
-  if (rate < 0) throw new Error('Taxa não pode ser negativa.');
-  if (Math.abs(rate) < 1e-14) return principalValue / paymentValue;
-  if (paymentValue <= principalValue * rate) throw new Error('A parcela não é suficiente para amortizar a dívida nessa taxa.');
-  return -Math.log(1 - principalValue * rate / paymentValue) / Math.log(1 + rate);
-}
-export function periodsWithFirstPeriod(principalValue, paymentValue, rate, firstPeriodDays = 30) {
-  validatePositive(principalValue, 'saldo'); validatePositive(paymentValue, 'parcela');
-  if (rate < 0) throw new Error('Taxa não pode ser negativa.');
-  if (!Number.isFinite(firstPeriodDays) || firstPeriodDays <= 0) throw new Error('Dias até o próximo vencimento devem ser maiores que zero.');
-  if (Math.abs(rate) < 1e-14) return principalValue / paymentValue;
-  const fraction = firstPeriodDays / 30;
-  const valueAtFirstDue = principalValue * Math.pow(1 + rate, fraction);
-  const ratio = 1 - (valueAtFirstDue * rate) / (paymentValue * (1 + rate));
-  if (ratio <= 0) throw new Error('A parcela não é suficiente para amortizar a dívida nessa taxa.');
-  return -Math.log(ratio) / Math.log(1 + rate);
-}
-export function rate(principalValue, paymentValue, periodsValue) {
-  validatePositive(principalValue, 'saldo'); validatePositive(paymentValue, 'parcela'); validatePeriods(periodsValue);
-  const zeroPayment = principalValue / periodsValue;
-  if (Math.abs(paymentValue - zeroPayment) < 1e-12) return 0;
-  if (paymentValue < zeroPayment) throw new Error('Não existe taxa mensal não negativa compatível com esses valores.');
-  let lo = 0, hi = 1;
-  const f = r => payment(principalValue, r, periodsValue) - paymentValue;
-  while (f(hi) < 0 && hi < 1000) hi *= 2;
-  if (f(hi) < 0) throw new Error('Não foi possível encontrar uma taxa compatível.');
-  for (let k = 0; k < 160; k++) { const mid = (lo + hi) / 2; if (f(mid) > 0) hi = mid; else lo = mid; }
-  return (lo + hi) / 2;
-}
-export function rateWithFirstPeriod(principalValue, paymentValue, periodsValue, firstPeriodDays = 30) {
-  validatePositive(principalValue, 'saldo'); validatePositive(paymentValue, 'parcela'); validatePeriods(periodsValue);
-  if (!Number.isFinite(firstPeriodDays) || firstPeriodDays <= 0) throw new Error('Dias até o próximo vencimento devem ser maiores que zero.');
-  const fraction = firstPeriodDays / 30;
-  const pvAtRate = r => {
-    if (Math.abs(r) < 1e-14) return paymentValue * periodsValue;
-    const annuityDueAtFirst = paymentValue * (1 - Math.pow(1 + r, -periodsValue)) / r * (1 + r);
-    return annuityDueAtFirst / Math.pow(1 + r, fraction);
-  };
-  if (paymentValue * periodsValue < principalValue) throw new Error('Não existe taxa mensal não negativa compatível com esses valores.');
-  let lo = 0, hi = 1;
-  while (pvAtRate(hi) > principalValue && hi < 1000) hi *= 2;
-  if (pvAtRate(hi) > principalValue) throw new Error('Não foi possível encontrar uma taxa compatível.');
-  for (let k = 0; k < 180; k++) {
-    const mid = (lo + hi) / 2;
-    if (pvAtRate(mid) > principalValue) lo = mid; else hi = mid;
-  }
-  return (lo + hi) / 2;
-}
-export function annualEquivalent(monthlyRate) { return Math.pow(1 + monthlyRate, 12) - 1; }
 function validatePositive(v, name) { if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} deve ser maior que zero.`); }
 function validatePeriods(v) { if (!Number.isFinite(v) || v <= 0) throw new Error('Prazo deve ser maior que zero.'); }
+function validateRate(v) { if (!Number.isFinite(v) || v < 0) throw new Error('Taxa deve ser finita e não negativa.'); }
+function validateDays(v) { if (!Number.isFinite(v) || v <= 0) throw new Error('Dias até o próximo vencimento devem ser maiores que zero.'); }
+
+// Fator de valor presente; log1p/expm1 evitam cancelamento perto de zero.
+function factor(r, n, days) {
+  if (r === 0) return n;
+  const log = Math.log1p(r);
+  return (-Math.expm1(-n * log) / r) * Math.exp((1 - days / 30) * log);
+}
+export function paymentWithFirstPeriod(pv, r, n, days = 30) {
+  validatePositive(pv, 'principal'); validateRate(r); validatePeriods(n); validateDays(days);
+  return pv / factor(r, n, days);
+}
+export function principalWithFirstPeriod(pmt, r, n, days = 30) {
+  validatePositive(pmt, 'parcela'); validateRate(r); validatePeriods(n); validateDays(days);
+  return pmt * factor(r, n, days);
+}
+export function payment(pv, r, n) { return paymentWithFirstPeriod(pv, r, n); }
+export function principal(pmt, r, n) { return principalWithFirstPeriod(pmt, r, n); }
+export function periods(pv, pmt, r) { return periodsWithFirstPeriod(pv, pmt, r); }
+export function periodsWithFirstPeriod(pv, pmt, r, days = 30) {
+  validatePositive(pv, 'saldo'); validatePositive(pmt, 'parcela'); validateRate(r); validateDays(days);
+  if (r === 0) return pv / pmt;
+  const log = Math.log1p(r);
+  const ratio = (pv / pmt) * r * Math.exp((days / 30 - 1) * log);
+  if (ratio >= 1) throw new Error('A parcela não é suficiente para amortizar a dívida nessa taxa.');
+  if (1 - ratio < 1e-12) throw new Error('Prazo indeterminado com a precisão disponível: a parcela está muito próxima dos juros.');
+  return -Math.log1p(-ratio) / log;
+}
+export function rate(pv, pmt, n) { return rateWithFirstPeriod(pv, pmt, n); }
+export function rateWithFirstPeriod(pv, pmt, n, days = 30) {
+  validatePositive(pv, 'saldo'); validatePositive(pmt, 'parcela'); validatePeriods(n); validateDays(days);
+  const zero = pv / n;
+  // Zero é compatível se a prestação sem juros arredonda para o centavo informado.
+  const epsilon = 8 * Number.EPSILON * Math.max(1, zero, pmt);
+  if (pmt <= zero) {
+    if (zero - pmt <= 0.005 + epsilon) return 0;
+    throw new Error('Não existe taxa mensal não negativa compatível com esses valores.');
+  }
+  const f = r => paymentWithFirstPeriod(pv, r, n, days) - pmt;
+  let lo = 0, hi = 1;
+  while (f(hi) < 0 && hi < 1000) hi = Math.min(1000, hi * 2);
+  if (f(hi) < 0) throw new Error('Não foi possível encontrar uma taxa compatível.');
+  for (let k = 0; k < 160; k++) {
+    const mid = lo + (hi - lo) / 2;
+    if (mid === lo || mid === hi) break;
+    if (f(mid) > 0) hi = mid; else lo = mid;
+  }
+  return lo + (hi - lo) / 2;
+}
+export function annualEquivalent(r) { validateRate(r); return Math.expm1(12 * Math.log1p(r)); }
