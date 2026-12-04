@@ -17,11 +17,11 @@ export function offerInsights(context,data){
     if(diff.periods!==0)push(out,'term','Prazo',diff.periods<0?'A alternativa B encerra '+Math.abs(diff.periods)+' parcelas antes.':'A alternativa B acrescenta '+diff.periods+' parcelas ao prazo.',Math.abs(diff.periods),70);
   }
   if(context==='exchange'){
-    const {financialDifference,paymentDifference,periodDifference,cashBack=0}=data;
+    const {financialDifference,paymentDifference,periodDifference,cashAvailable=0}=data;
     push(out,'cost','Efeito financeiro',financialDifference>=0?'A troca reduz o desembolso nominal em '+money(financialDifference)+'.':'A troca acrescenta '+money(-financialDifference)+' ao desembolso nominal.',Math.abs(financialDifference),95);
-    if(paymentDifference!==0)push(out,'payment','Parcela',paymentDifference<0?'A nova operação reduz a parcela em '+money(-paymentDifference)+'.':'A nova operação aumenta a parcela em '+money(paymentDifference)+'.',Math.abs(paymentDifference),85);
-    if(cashBack>0)push(out,'value','Valor adicional',money(cashBack)+' ficam disponíveis além da liquidação da dívida atual.',cashBack,80);
-    if(periodDifference!==0)push(out,'term','Prazo',periodDifference<0?'O novo prazo é '+Math.abs(periodDifference)+' parcelas menor.':'O novo prazo é '+periodDifference+' parcelas maior.',Math.abs(periodDifference),65);
+    if(paymentDifference!==0)push(out,'payment','Parcela',paymentDifference<0?'A troca reduz o desembolso mensal inicial em '+money(-paymentDifference)+'.':'A troca aumenta o desembolso mensal inicial em '+money(paymentDifference)+'.',Math.abs(paymentDifference),85);
+    if(cashAvailable>0)push(out,'value','Valor adicional',money(cashAvailable)+' ficam disponíveis após o valor destinado à dívida atual.',cashAvailable,80);
+    if(periodDifference!==0)push(out,'term','Prazo',periodDifference<0?'O prazo conjunto é '+Math.abs(periodDifference)+' parcelas menor.':'O prazo conjunto é '+periodDifference+' parcelas maior.',Math.abs(periodDifference),65);
   }
   if(context==='creditAmortization'){
     const {economyTerm,economyPayment,credit,amort}=data;

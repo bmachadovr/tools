@@ -7,12 +7,42 @@
   <meta name="description" content="Compare alternativas de aquisição e explore cenários de formação patrimonial com custos e premissas transparentes.">
   <title>Calculadora de Consórcio | Central de Estratégias</title>
   <link rel="stylesheet" href="styles.css?v=20261119-04">
-  <script src="../assets/tools-tabs.js?v=2" defer></script><script src="input-masks.js?v=20261118-04" defer></script>
+  <script>
+/* Degradação local: se o controlador compartilhado falhar, os painéis
+   vinculados continuam utilizáveis, em sequência, sem depender das abas. */
+window.ToolsTabs = { mount(list, { onChange = () => {} } = {}) {
+  const entries = [...list.querySelectorAll('[role="tab"]')].map(tab => ({
+    tab, panel: document.getElementById(tab.getAttribute('aria-controls'))
+  })).filter(entry => entry.panel);
+  const note = document.createElement('p');
+  note.setAttribute('role', 'status');
+  note.className = 'suite-tabs-fallback';
+  note.textContent = 'Navegação simplificada: as funções estão disponíveis abaixo.';
+  list.before(note);
+  list.hidden = true;
+  list.style.display = 'none';
+  for (const { panel } of entries) {
+    panel.hidden = false;
+    panel.classList.add('active');
+    panel.style.display = 'block';
+    panel.setAttribute('role', 'region');
+  }
+  return { select(id, { focus = false, reveal = false } = {}) {
+    const target = entries.find(({ tab }) => tab.dataset.tab === String(id));
+    if (!target) return false;
+    onChange(target.tab.dataset.tab);
+    if (focus) target.panel.focus({ preventScroll: true });
+    if (reveal) target.panel.scrollIntoView({ block: 'start' });
+    return true;
+  } };
+} };
+</script>
+<script src="../assets/tools-tabs.js?v=3" defer></script><script src="input-masks.js?v=20261118-04" defer></script>
   <script src="compare-v2.js?v=20261119-01" defer></script>
-  <script src="app.js?v=20261203-ux" defer></script>
+  <script src="app.js?v=20261204-audit" defer></script>
   <script src="patrimonio-comparativo.js?v=20261119-04" defer></script>
   <script src="patrimonio.js?v=20261119-04" defer></script>
-<link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=2">
+<link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=3">
 </head>
 <body class="suite suite-consorcio">
 <nav class="suite-nav" aria-label="Navegação principal">

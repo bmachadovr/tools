@@ -1,5 +1,35 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122b37"><title>Gerador de Templates | Tools</title><link rel="stylesheet" href="style.css?v=20261201-06"><script src="../assets/tools-tabs.js?v=2" defer></script><script src="app.js?v=20261203-ux" defer></script><link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=2">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122b37"><title>Gerador de Templates | Tools</title><link rel="stylesheet" href="style.css?v=20261201-06"><script>
+/* Degradação local: se o controlador compartilhado falhar, os painéis
+   vinculados continuam utilizáveis, em sequência, sem depender das abas. */
+window.ToolsTabs = { mount(list, { onChange = () => {} } = {}) {
+  const entries = [...list.querySelectorAll('[role="tab"]')].map(tab => ({
+    tab, panel: document.getElementById(tab.getAttribute('aria-controls'))
+  })).filter(entry => entry.panel);
+  const note = document.createElement('p');
+  note.setAttribute('role', 'status');
+  note.className = 'suite-tabs-fallback';
+  note.textContent = 'Navegação simplificada: as funções estão disponíveis abaixo.';
+  list.before(note);
+  list.hidden = true;
+  list.style.display = 'none';
+  for (const { panel } of entries) {
+    panel.hidden = false;
+    panel.classList.add('active');
+    panel.style.display = 'block';
+    panel.setAttribute('role', 'region');
+  }
+  return { select(id, { focus = false, reveal = false } = {}) {
+    const target = entries.find(({ tab }) => tab.dataset.tab === String(id));
+    if (!target) return false;
+    onChange(target.tab.dataset.tab);
+    if (focus) target.panel.focus({ preventScroll: true });
+    if (reveal) target.panel.scrollIntoView({ block: 'start' });
+    return true;
+  } };
+} };
+</script>
+<script src="../assets/tools-tabs.js?v=3" defer></script><script src="app.js?v=20261204-audit" defer></script><link rel="icon" type="image/svg+xml" href="../assets/tools-mark.svg"><link rel="stylesheet" href="../assets/tools.css?v=3">
 </head>
 <body class="suite suite-templates">
 <nav class="suite-nav" aria-label="Navegação principal">

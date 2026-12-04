@@ -6,6 +6,7 @@
   const numberBR = (value) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 0 });
   const examplesUsed = { comparar: false, lances: false, propostas: false };
   let lastAnalysis = null;
+  const analysesByKind = new Map();
 
   function parseValue(value) {
     let text = String(value == null ? "" : value).trim().replace(/\s|R\$|%/g, "");
@@ -75,25 +76,35 @@
     for (let m = 1; m <= meses; m++) total += parcela * Math.pow(base, Math.floor((m - 1) / 12));
     return total;
   }
-  function setAnalysis(kind, rows, warnings) {
-    lastAnalysis = { kind, rows, warnings, example: !!examplesUsed[kind] };
+  function selectAnalysis(kind) {
+    lastAnalysis = analysesByKind.get(kind) || null;
     renderOffer();
+  }
+  function clearAnalysis(kind) {
+    analysesByKind.delete(kind);
+    if (lastAnalysis && lastAnalysis.kind === kind) lastAnalysis = null;
+    renderOffer();
+  }
+  function setAnalysis(kind, rows, warnings) {
+    analysesByKind.set(kind, { kind, rows, warnings, example: !!examplesUsed[kind] });
+    selectAnalysis(kind);
   }
   // Interface mínima para incorporar análises patrimoniais ao gerador de propostas.
   window.receberAnalisePatrimonial = (analysis) => {
     if (!analysis) {
-      if (lastAnalysis && lastAnalysis.kind === "patrimonio") lastAnalysis = null;
+      clearAnalysis("patrimonio");
     } else {
-      lastAnalysis = {kind:"patrimonio", rows:analysis.rows, warnings:analysis.warnings, example:!!analysis.example, offer:analysis.offer||null};
+      analysesByKind.set("patrimonio", {kind:"patrimonio", rows:analysis.rows, warnings:analysis.warnings, example:!!analysis.example, offer:analysis.offer||null});
+      selectAnalysis("patrimonio");
     }
-    renderOffer();
   };
   // Mudanças de seleção afetam somente a oferta, sem recalcular ou ocultar o estudo.
   window.atualizarSelecaoOfertaPatrimonial = (ids) => {
-    if (!lastAnalysis || lastAnalysis.kind!=="patrimonio" || !lastAnalysis.offer) return;
+    const analysis=analysesByKind.get("patrimonio");
+    if (!analysis || !analysis.offer) return;
     const allowed=["invest","cash","lever"];
-    lastAnalysis.offer.selected=allowed.filter(id=>ids.includes(id));
-    renderOffer();
+    analysis.offer.selected=allowed.filter(id=>ids.includes(id));
+    if(lastAnalysis===analysis) renderOffer();
   };
   function explain(sectionTitle, contents) {
     return '<div class="result-section"><h4>' + escapeHtml(sectionTitle) + '</h4>' + contents + '</div>';
@@ -520,8 +531,7 @@
       try { fn(); } catch (err) {
         setError("erro-" + kind, err);
         $("resultado-" + kind).innerHTML = '<div class="empty-result"><span class="empty-icon">!</span><h3>Dados precisam de revisão</h3><p>Corrija os campos indicados para gerar uma nova análise.</p></div>';
-        if (lastAnalysis && lastAnalysis.kind === kind) lastAnalysis = null;
-        renderOffer();
+        clearAnalysis(kind);
       }
     });
     $(formId).addEventListener("reset", () => {
@@ -530,13 +540,17 @@
         setError("erro-" + kind, "");
         $("erro-" + kind).style.color = "";
         $("resultado-" + kind).innerHTML = '<div class="empty-result"><span class="empty-icon">↗</span><h3>Aguardando uma nova análise</h3><p>Preencha os campos para calcular novamente.</p></div>';
-        if (lastAnalysis && lastAnalysis.kind === kind) lastAnalysis = null;
-        renderOffer();
+        clearAnalysis(kind);
       }, 0);
     });
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".to-offer")) showTab("oferta");
+    const button=e.target.closest(".to-offer");
+    if(button){
+      const panel=button.closest(".panel");
+      if(panel) selectAnalysis(panel.id.replace("painel-",""));
+      showTab("oferta");
+    }
   });
   ["o-nome", "o-objetivo"].forEach((id) => $(id).addEventListener("input", renderOffer));
   $("o-copiar").addEventListener("click", copyOffer);

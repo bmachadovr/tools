@@ -13,7 +13,9 @@ export function debtExchange({currentBalance,currentPayment,currentPeriods,newAm
   const cashAvailable=Math.max(0,newAmount-appliedAmount);
   const currentRemaining=currentPayment*currentPeriods;
   let adjustedCurrentPayment=null;
-  let adjustedCurrentPeriods=currentPeriods;
+  let adjustedCurrentPeriods=operationType==='liquidation'?0:currentPeriods;
+  let adjustedCurrentRemaining=0;
+  let residualPayment=0;
   let adjustedPaymentMethod=null;
   if(operationType==='amortization'){
     if(Number.isFinite(currentRate)&&currentRate>0){
@@ -22,8 +24,10 @@ export function debtExchange({currentBalance,currentPayment,currentPeriods,newAm
         monthlyRate:currentRate,extraPayment:appliedAmount,firstPeriodDays:currentFirstPeriodDays
       });
       if(amortizationMode==='term'){
-        adjustedCurrentPayment=currentPayment;
-        adjustedCurrentPeriods=Math.max(1,Math.ceil(amortized.reducedPeriods));
+        adjustedCurrentPayment=amortized.fullReducedPeriods>0?currentPayment:amortized.residualPayment;
+        adjustedCurrentPeriods=amortized.reducedPeriods;
+        residualPayment=amortized.residualPayment;
+        adjustedCurrentRemaining=currentPayment*amortized.fullReducedPeriods+residualPayment;
         adjustedPaymentMethod='financial-term';
       }else{
         adjustedCurrentPayment=amortized.newPayment;
@@ -34,7 +38,7 @@ export function debtExchange({currentBalance,currentPayment,currentPeriods,newAm
       adjustedPaymentMethod='proportional-payment';
     }
   }
-  const adjustedCurrentRemaining=adjustedCurrentPayment===null?currentRemaining:adjustedCurrentPayment*adjustedCurrentPeriods;
+  if(operationType==='amortization'&&adjustedPaymentMethod!=='financial-term') adjustedCurrentRemaining=adjustedCurrentPayment*adjustedCurrentPeriods;
   let newIof=null;
 
   if(Number.isFinite(newRate)&&newRate>0){
@@ -50,8 +54,8 @@ export function debtExchange({currentBalance,currentPayment,currentPeriods,newAm
 
   return {
     operationType,appliedAmount,remainingBalance,cashAvailable,
-    currentRemaining,adjustedCurrentRemaining,adjustedCurrentPayment,adjustedCurrentPeriods,adjustedPaymentMethod,newPayment,newPeriods,newRemaining,financialDifference,currentCost,newCost,newIof,
-    paymentDifference:newPayment-currentPayment,periodDifference:newPeriods-currentPeriods,
+    currentRemaining,adjustedCurrentRemaining,adjustedCurrentPayment,adjustedCurrentPeriods,residualPayment,adjustedPaymentMethod,newPayment,newPeriods,newRemaining,financialDifference,currentCost,newCost,newIof,
+    paymentDifference:newPayment+(adjustedCurrentPayment??0)-currentPayment,periodDifference:Math.max(newPeriods,adjustedCurrentPeriods)-currentPeriods,
     currentRate,newRate,currentFirstPeriodDays,newFirstPeriodDays,
     effectiveDifference:financialDifference
   };
