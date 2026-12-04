@@ -1,0 +1,45 @@
+name: Testes da suíte
+on:
+  pull_request:
+  push:
+    branches:
+      - fix/auditoria-financeira-navegacao
+permissions:
+  contents: read
+jobs:
+  financeiro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node calculadora-credito/tests/test.mjs
+  navegador:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Testar site estático local
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
+          TEST_URL: http://127.0.0.1:8000/tools/
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/site/tools"
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS "$TEST_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browser.mjs
