@@ -1,4 +1,4 @@
-import { paymentWithFirstPeriod, principalWithFirstPeriod, periods, periodsWithFirstPeriod, rate, rateWithFirstPeriod, annualEquivalent } from '../core/price.js';
+import { paymentWithFirstPeriod, principalWithFirstPeriod, periods, periodsWithFirstPeriod, rate, rateWithFirstPeriod, annualEquivalent } from '../core/price.js?v=20261204-audit';
 export function solve({ pv, pmt, n, i, firstPeriodDays = 30 }) {
   const missing = [['pv',pv],['pmt',pmt],['n',n],['i',i]].filter(([,v]) => v === null);
   if (missing.length !== 1) throw new Error('Preencha exatamente três dos quatro dados financeiros e deixe um em branco.');
