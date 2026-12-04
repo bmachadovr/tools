@@ -13,10 +13,11 @@
 
     function select(id, { focus = false, reveal = false } = {}) {
       const target = entries.find(({ tab }) => tab.dataset.tab === String(id));
-      if (!target) return;
+      if (!target) return false;
       for (const entry of entries) {
         const active = entry === target;
         entry.tab.tabIndex = active ? 0 : -1;
+        entry.tab.classList.toggle('active', active);
         entry.tab.setAttribute('aria-selected', String(active));
         entry.panel.hidden = !active;
         entry.panel.classList.toggle('active', active);
@@ -24,16 +25,17 @@
       onChange(target.tab.dataset.tab);
       if (focus) target.tab.focus({ preventScroll: true });
       if (reveal) list.scrollIntoView({ block: 'nearest' });
+      return true;
     }
 
     list.addEventListener('click', event => {
       const tab = event.target.closest('[role="tab"]');
-      if (tab && list.contains(tab)) select(tab.dataset.tab);
+      if (tab && list.contains(tab)) select(tab.dataset.tab, { focus: true });
     });
 
     list.addEventListener('keydown', event => {
       const index = entries.findIndex(({ tab }) => tab === event.target);
-      if (index < 0) return;
+      if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const last = entries.length - 1;
       const next = {
         ArrowLeft: index === 0 ? last : index - 1,
