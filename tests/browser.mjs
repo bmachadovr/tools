@@ -110,6 +110,16 @@ try {
       await page.locator('#exchangeResult .offer-link').click();await active(page,'credito-aba-5');
       check((await page.locator('#offerPreview').innerText()).includes('1.200,00'),'commercial result');
       check(!(await page.locator('#sendWhatsApp').isDisabled()),'real offer enabled');
+      await page.locator('#credito-aba-0').click();
+      await page.locator('#simulationResult .offer-link').click();await active(page,'credito-aba-5');
+      check(await page.locator('#sendWhatsApp').isDisabled(),'older example remains blocked after real calculation');
+      check((await page.locator('#offerPreview').innerText()).includes('EXEMPLO FICTÍCIO'),'example restored');
+      await page.locator('#credito-aba-2').click();
+      await page.locator('#exchangeResult .offer-link').click();await active(page,'credito-aba-5');
+      check((await page.locator('#offerPreview').innerText()).includes('1.200,00'),'older real result restored');
+      await page.locator('#credito-aba-2').click();await page.locator('#clearExchange').click();
+      await page.locator('#credito-aba-5').click();
+      check(await page.locator('#sendWhatsApp').isDisabled(),'cleared offer blocked');
       for(const [id,example,submit,result] of [['credito-aba-3','amortization','amortize','amortizationResult'],['credito-aba-4','future','calculateUpdateBalance','updatedBalanceResult']]){
         await page.locator('#'+id).click();await page.locator('[data-example='+example+']').click();await page.locator('#'+submit).click();await visible(page.locator('#'+result));
       }
@@ -138,6 +148,13 @@ try {
       await choices.first().check();
       await page.locator('#resultado-patrimonio .to-offer').click();await active(page,'tab-oferta');
       check(!(await page.locator('#o-imprimir').isDisabled()),'print enabled');
+      const patrimonial=await page.locator('#o-previa').innerText();
+      await page.locator('#tab-comparar').click();
+      await page.locator('#resultado-comparar .to-offer').click();await active(page,'tab-oferta');
+      check((await page.locator('#o-previa').innerText()).includes('COMPARAÇÃO DE ALTERNATIVAS'),'older comparison restored');
+      await page.locator('#tab-patrimonio').click();
+      await page.locator('#resultado-patrimonio .to-offer').click();await active(page,'tab-oferta');
+      check((await page.locator('#o-previa').innerText())===patrimonial,'patrimonial selection restored');
       await page.emulateMedia({media:'print'});
       check(await page.locator('.suite-nav').isHidden(),'print nav hidden');
       check(await page.locator('.suite-tabs').isHidden(),'print tabs hidden');
