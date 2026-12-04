@@ -24,7 +24,7 @@ export function debtExchange({currentBalance,currentPayment,currentPeriods,newAm
         monthlyRate:currentRate,extraPayment:appliedAmount,firstPeriodDays:currentFirstPeriodDays
       });
       if(amortizationMode==='term'){
-        adjustedCurrentPayment=currentPayment;
+        adjustedCurrentPayment=amortized.fullReducedPeriods>0?currentPayment:amortized.residualPayment;
         adjustedCurrentPeriods=amortized.reducedPeriods;
         residualPayment=amortized.residualPayment;
         adjustedCurrentRemaining=currentPayment*amortized.fullReducedPeriods+residualPayment;
