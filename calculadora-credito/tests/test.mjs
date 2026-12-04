@@ -95,6 +95,13 @@ assert.ok(exchangeAdvanced.newIof>0); near(exchangeAdvanced.currentRate,.02); ne
 const term=debtExchange({currentBalance:50000,currentPayment:pmt,currentPeriods:36,newAmount:10000,newPayment:500,newPeriods:24,currentRate:.015,amortizationMode:'term'});
 const termRef=amortizeBalance({principal:50000,currentPayment:pmt,remainingPeriods:36,monthlyRate:.015,extraPayment:10000,firstPeriodDays:30});
 near(term.adjustedCurrentRemaining,pmt*termRef.fullReducedPeriods+termRef.residualPayment);
+// Última prestação parcial: o argumento mensal deve usar o residual, não a parcela cheia.
+const lastResidual=debtExchange({currentBalance:1000,currentPayment:1020,currentPeriods:1,currentRate:.02,newAmount:950,newPayment:100,newPeriods:12,amortizationMode:'term'});
+near(lastResidual.adjustedCurrentRemaining,70);
+near(lastResidual.adjustedCurrentPayment,70);
+near(lastResidual.paymentDifference,-850);
+assert.equal(lastResidual.adjustedCurrentPeriods,1);
+assert.ok(offerInsights('exchange',lastResidual).some(x=>x.type==='payment'&&x.metric===850));
 assert.throws(()=>debtExchange({currentBalance:1,currentPayment:0,currentPeriods:1,newAmount:1,newPayment:1,newPeriods:1}),/valores válidos/);
 const converterPayment=payment(25000,.015,36);
 const converterAmount=principal(converterPayment,.015,36);
